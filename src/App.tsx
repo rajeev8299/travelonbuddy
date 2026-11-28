@@ -16,7 +16,7 @@ function ScrollToTop() {
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     }
-  }, [])
+  }, [hash])
 
   // Scroll to top on internal route changes (PUSH/REPLACE), preserve POP (back/forward)
   useEffect(() => {

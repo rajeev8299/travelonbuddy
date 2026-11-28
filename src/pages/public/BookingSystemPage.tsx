@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { BookingCategory } from '../../types';
 import {
@@ -11,13 +11,11 @@ import {
   Star,
   CreditCard,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 
 export const BookingSystemPage: React.FC = () => {
-  const { addRequest, buddies, destinations, currentUser, t, language, updatePaymentStatus } = useApp();
+  const { addRequest, buddies, currentUser, language } = useApp();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   // URL query pre-fills
   const buddyIdFromUrl = searchParams.get('buddyId');
@@ -172,7 +170,6 @@ export const BookingSystemPage: React.FC = () => {
   // Submission State
   const [createdBooking, setCreatedBooking] = useState<{ id: string; bookingRef: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
 
   const handleSubmitBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,16 +214,6 @@ export const BookingSystemPage: React.FC = () => {
     setCreatedBooking({ id: created.id, bookingRef: created.bookingRef });
     setIsSubmitting(false);
     setStep(6);
-  };
-
-  const handleSimulatePayment = () => {
-    if (!createdBooking) return;
-    setPaymentProcessing(true);
-    setTimeout(() => {
-      const mockTxn = `TXN-RAZOR-${Math.floor(100000 + Math.random() * 900000)}`;
-      updatePaymentStatus(createdBooking.id, 'Successful', mockTxn);
-      setPaymentProcessing(false);
-    }, 1200);
   };
 
   return (

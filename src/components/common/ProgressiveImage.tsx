@@ -29,7 +29,6 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
 
   useEffect(() => {
     if (priority) {
-      setShouldLoad(true);
       return;
     }
 

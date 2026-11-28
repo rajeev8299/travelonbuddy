@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { getAssetUrl } from '../../utils/assetHelper';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Footer: React.FC = () => {
   const { t } = useApp();
 
@@ -60,7 +62,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#86868B]">
           <div>
-            &copy; {new Date().getFullYear()} {t.footer.rights}
+            &copy; {CURRENT_YEAR} {t.footer.rights}
           </div>
           <div className="flex items-center gap-6">
             <Link to="/privacy-policy" className="hover:text-[#1D1D1F] transition">{t.footer.privacy}</Link>

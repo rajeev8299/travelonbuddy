@@ -387,8 +387,7 @@ export const AdminModulePages: React.FC<{
                       value={pkgPrice}
                       onChange={(e) => setPkgPrice(Number(e.target.value))}
                       className="w-full p-2 rounded-xl border border-sand-border"
-                    >
-                    </input>
+                    />
                   </div>
                 </div>
                 <div>
