@@ -97,8 +97,10 @@ console.log(`[CONFIG] .env.example present: ${fs.existsSync(envExamplePath)}`);
 console.log(`[CONFIG] .env present: ${fs.existsSync(envPath)}`);
 console.log(`[CONFIG] .env.local present: ${fs.existsSync(envLocalPath)}`);
 
-// Check migration files
+// Check migration & seed files
 const migrationsDir = path.join(projectRoot, 'supabase', 'migrations');
+const seedPath = path.join(projectRoot, 'supabase', 'seed.sql');
+
 if (fs.existsSync(migrationsDir)) {
   const migrations = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql'));
   console.log(`[MIGRATIONS] Found ${migrations.length} SQL migration script(s):`);
@@ -109,6 +111,13 @@ if (fs.existsSync(migrationsDir)) {
   }
 } else {
   console.log('[MIGRATIONS] No supabase/migrations directory found.');
+}
+
+if (fs.existsSync(seedPath)) {
+  const seedStat = fs.statSync(seedPath);
+  console.log(`[SEED DATA] Discovered supabase/seed.sql (${(seedStat.size / 1024).toFixed(2)} KB)`);
+} else {
+  console.log('[SEED DATA] No supabase/seed.sql found.');
 }
 
 // ---------------------------------------------------------------------
