@@ -21,6 +21,16 @@ dist-ssr
 *.cert
 *.pfx
 
+# SQLite database files and locks
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+server/data/*.db
+server/data/*-wal
+server/data/*-shm
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

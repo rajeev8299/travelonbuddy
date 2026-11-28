@@ -46,6 +46,7 @@ const AdminBookingsPage = lazy(() => import('../pages/admin/AdminBookingsPage').
 const AdminMatcherPage = lazy(() => import('../pages/admin/AdminMatcherPage').then(m => ({ default: m.AdminMatcherPage })));
 const AdminEventsPage = lazy(() => import('../pages/admin/AdminEventsPage').then(m => ({ default: m.AdminEventsPage })));
 const AdminModulePages = lazy(() => import('../pages/admin/AdminModulePages').then(m => ({ default: m.AdminModulePages })));
+const AdminAnalyticsPage = lazy(() => import('../pages/admin/AdminAnalyticsPage').then(m => ({ default: m.AdminAnalyticsPage })));
 
 // Minimal Skeleton Fallback fitting Apple/Ivory design
 const RouteLoadingFallback = () => (
@@ -200,6 +201,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="notifications" element={<AdminModulePages type="notifications" />} />
         <Route path="email-templates" element={<AdminModulePages type="email-templates" />} />
         <Route path="cms" element={<AdminModulePages type="cms" />} />
+        <Route path="analytics" element={<AdminAnalyticsPage />} />
         <Route path="reports" element={<AdminModulePages type="reports" />} />
         <Route path="roles" element={<AdminModulePages type="roles" />} />
         <Route path="audit" element={<AdminModulePages type="audit" />} />

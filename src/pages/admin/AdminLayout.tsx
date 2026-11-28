@@ -21,6 +21,7 @@ import {
   X,
   LogOut,
   FolderGit2,
+  Activity,
 } from 'lucide-react';
 import { getAssetUrl } from '../../utils/assetHelper';
 import { useApp } from '../../context/AppContext';
@@ -50,6 +51,7 @@ export const AdminLayout: React.FC = () => {
     { label: language === 'HI' ? 'सूचनाएं' : 'Notifications', path: '/admin/notifications', icon: Bell },
     { label: language === 'HI' ? 'ईमेल टेम्प्लेट' : 'Email Templates', path: '/admin/email-templates', icon: Mail },
     { label: language === 'HI' ? 'वेबसाइट सीएमएस' : 'Website CMS', path: '/admin/cms', icon: Sliders },
+    { label: language === 'HI' ? 'वेबसाइट एनालिटिक्स' : 'Website Analytics', path: '/admin/analytics', icon: Activity, badge: 'Live' },
     { label: language === 'HI' ? 'रिपोर्ट एवं विश्लेषण' : 'Reports & Analytics', path: '/admin/reports', icon: BarChart3 },
     { label: language === 'HI' ? 'एडमिन भूमिकाएं' : 'Admin Roles', path: '/admin/roles', icon: Shield },
     { label: language === 'HI' ? 'ऑडिट लॉग' : 'Audit Logs', path: '/admin/audit', icon: FolderGit2 },

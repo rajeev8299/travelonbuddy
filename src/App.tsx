@@ -2,6 +2,12 @@ import React, { useEffect, useRef } from 'react'
 import { BrowserRouter, useLocation, useNavigationType } from 'react-router-dom'
 import { AppProvider } from './context/AppContext'
 import { AppRoutes } from './routes/AppRoutes'
+import { useVisitorTracking } from './hooks/useVisitorTracking'
+
+function VisitorRouteTracker() {
+  useVisitorTracking()
+  return null
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -49,6 +55,7 @@ export function App() {
     <BrowserRouter basename={getRouterBasename()}>
       <ScrollToTop />
       <AppProvider>
+        <VisitorRouteTracker />
         <AppRoutes />
       </AppProvider>
     </BrowserRouter>
