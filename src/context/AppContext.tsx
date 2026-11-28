@@ -87,6 +87,7 @@ interface AppContextType {
 
   // Authentication & RBAC
   currentUser: AuthUser | null;
+  setAuthUser: (user: AuthUser) => void;
   updateCurrentUserProfile: (fields: Partial<AuthUser>) => void;
   activeRole: 'public' | 'traveler' | 'buddy' | 'admin';
   setActiveRole: (role: 'public' | 'traveler' | 'buddy' | 'admin') => void;
@@ -318,9 +319,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const stored = localStorage.getItem('tob_auth_user');
       if (stored) {
         const parsed = JSON.parse(stored);
-        // Verify user against trusted directory
-        const found = TRUSTED_USERS.find(u => u.email.toLowerCase() === parsed.email.toLowerCase());
-        return found || parsed;
+        if (parsed && typeof parsed === 'object' && parsed.email) {
+          // Verify user against trusted directory in demo/offline mode
+          const found = TRUSTED_USERS.find(u => u.email.toLowerCase() === String(parsed.email).toLowerCase());
+          if (found) {
+            return found;
+          }
+          // Anti-tamper & anti-bypass validation:
+          // An unverified localStorage entry can NEVER claim the admin role unless email is verified admin
+          const email = String(parsed.email).trim().toLowerCase();
+          let safeRole: 'traveler' | 'buddy' | 'admin' = 'traveler';
+          if (parsed.role === 'admin' && email === 'admin@travelonbuddy.com') {
+            safeRole = 'admin';
+          } else if (parsed.role === 'buddy') {
+            safeRole = 'buddy';
+          }
+
+          return {
+            id: String(parsed.id || 'usr-anon').slice(0, 50),
+            name: String(parsed.name || 'User').slice(0, 100),
+            email: email.slice(0, 254),
+            role: safeRole,
+            title: parsed.title ? String(parsed.title).slice(0, 100) : undefined,
+            avatar: parsed.avatar ? String(parsed.avatar).slice(0, 500) : undefined,
+          };
+        }
       }
     } catch (e) {
       console.error('Failed to parse auth user', e);
@@ -333,7 +356,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const stored = localStorage.getItem('tob_auth_user');
       if (stored) {
         const parsed = JSON.parse(stored);
-        return parsed.role || 'public';
+        if (parsed && parsed.email) {
+          const found = TRUSTED_USERS.find(u => u.email.toLowerCase() === String(parsed.email).toLowerCase());
+          if (found) return found.role;
+          const email = String(parsed.email).trim().toLowerCase();
+          if (parsed.role === 'admin' && email === 'admin@travelonbuddy.com') return 'admin';
+          if (parsed.role === 'buddy') return 'buddy';
+          if (parsed.role === 'traveler') return 'traveler';
+        }
       }
     } catch {
       // ignore
@@ -342,18 +372,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const setActiveRole = (role: 'public' | 'traveler' | 'buddy' | 'admin') => {
+    // Security guard: prevent privilege escalation.
+    // Cannot switch active role to 'admin' unless the authenticated user is an authorized administrator.
+    if (role === 'admin') {
+      const isAuthorizedAdmin =
+        currentUser?.role === 'admin' &&
+        (currentUser.email.toLowerCase() === 'admin@travelonbuddy.com' || currentUser.id === 'user-admin-1');
+      if (!isAuthorizedAdmin) {
+        console.warn('Unauthorized attempt to switch activeRole to admin was blocked.');
+        return;
+      }
+    }
     setActiveRoleState(role);
   };
 
+  const setAuthUser = useCallback((user: AuthUser) => {
+    setCurrentUser(user);
+    setActiveRoleState(user.role);
+    try {
+      localStorage.setItem('tob_auth_user', JSON.stringify(user));
+    } catch (err) {
+      console.error('Failed to persist auth user to localStorage:', err);
+    }
+  }, []);
+
+  // Synchronize authenticated session from Supabase on mount
+  useEffect(() => {
+    if (isSupabaseConfigured()) {
+      authService.getCurrentUser().then((user) => {
+        if (user) {
+          setAuthUser(user);
+        }
+      }).catch((err) => {
+        console.error('Session sync error from Supabase:', err);
+      });
+    }
+  }, [setAuthUser]);
+
   const login = useCallback((emailInput: string, passwordInput: string) => {
+    // When Supabase is configured, reject mock demo bypass to protect real database
+    if (isSupabaseConfigured()) {
+      return {
+        success: false,
+        message: 'Direct demo authentication is disabled when Supabase is active. Please authenticate via Supabase Auth.',
+      };
+    }
+
     // Sanitize and enforce max input lengths to prevent DoS / injection attempts
     const trimmedEmail = emailInput.trim().toLowerCase().slice(0, 254); // RFC 5321 max email length
     const trimmedPassword = passwordInput ? passwordInput.slice(0, 128) : '';
-
-    // Validate credentials against trusted database
-    const matchedUser = TRUSTED_USERS.find(
-      (u) => u.email.toLowerCase() === trimmedEmail
-    );
 
     // Always validate password length before returning, to prevent timing-based email enumeration
     if (!trimmedPassword || trimmedPassword.trim() === '') {
@@ -362,6 +429,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         message: 'Please enter a valid password.',
       };
     }
+
+    // Validate credentials against trusted database in offline/demo mode
+    const matchedUser = TRUSTED_USERS.find(
+      (u) => u.email.toLowerCase() === trimmedEmail
+    );
 
     if (!matchedUser) {
       return {
@@ -980,12 +1052,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateCurrentUserProfile = (fields: Partial<AuthUser>) => {
     if (!currentUser) return;
-    const updated = { ...currentUser, ...fields };
+    // Security: Prevent client-side privilege escalation.
+    // Strip immutable identity and security fields: id, role, email cannot be altered via profile updates.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id: _id, role: _role, email: _email, ...safeFields } = fields;
+    const updated: AuthUser = { ...currentUser, ...safeFields };
     setCurrentUser(updated);
     try {
       localStorage.setItem('tob_auth_user', JSON.stringify(updated));
     } catch (err) {
-      console.error(err);
+      console.error('Failed to persist updated profile:', err);
     }
     showToast('Profile updated successfully!');
   };
@@ -1022,6 +1098,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         activeRole,
         setActiveRole,
         currentUser,
+        setAuthUser,
         updateCurrentUserProfile,
         login,
         logout,

@@ -390,9 +390,41 @@ CREATE POLICY "Users can update own bookings" ON public.bookings FOR UPDATE USIN
   auth.uid() = user_id OR is_admin()
 );
 
--- Profiles RLS
+-- Profiles RLS & Privilege Escalation Prevention
 CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT USING (auth.uid() = id OR is_admin());
-CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Users can insert own profile" ON public.profiles FOR INSERT WITH CHECK (
+  auth.uid() = id AND (role IN ('traveler', 'buddy') OR is_admin())
+);
+CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (
+  auth.uid() = id
+) WITH CHECK (
+  auth.uid() = id AND (role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid()) OR is_admin())
+);
+
+-- Database trigger to strictly prevent privilege escalation
+CREATE OR REPLACE FUNCTION public.check_profile_role_security()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.role <> OLD.role AND NOT public.is_admin() THEN
+      RAISE EXCEPTION 'Privilege escalation blocked: only administrators can modify user roles.';
+    END IF;
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.role = 'admin' AND NOT public.is_admin() THEN
+      IF EXISTS (SELECT 1 FROM public.profiles WHERE role = 'admin') THEN
+        RAISE EXCEPTION 'Unauthorized admin creation: self-registration as admin is prohibited.';
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS trg_check_profile_role_security ON public.profiles;
+CREATE TRIGGER trg_check_profile_role_security
+  BEFORE INSERT OR UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.check_profile_role_security();
 
 -- Enquiries and Support
 CREATE POLICY "Anyone can submit enquiry" ON public.enquiries FOR INSERT WITH CHECK (true);

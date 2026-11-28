@@ -8,7 +8,7 @@ import { authService } from '../../services/authService';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, t, showToast } = useApp();
+  const { login, setAuthUser, t, showToast } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -27,18 +27,24 @@ export const LoginPage: React.FC = () => {
       if (isSupabaseConfigured()) {
         const supabaseResult = await authService.login(email, password);
         if (supabaseResult.success && supabaseResult.user) {
-          login(email, password); // Sync with AppContext user session
+          setAuthUser(supabaseResult.user);
           const userRole = supabaseResult.user.role;
+          showToast(`Signed in successfully as ${supabaseResult.user.name}`);
           if (userRole === 'traveler') navigate('/traveler/dashboard');
           else if (userRole === 'buddy') navigate('/buddy/dashboard');
           else if (userRole === 'admin') navigate('/admin/dashboard');
           else navigate('/');
           setIsLoading(false);
           return;
+        } else {
+          // Strictly fail when Supabase auth rejects; prevent mock demo fallback bypass
+          setError(supabaseResult.message || 'Invalid email or password.');
+          setIsLoading(false);
+          return;
         }
       }
 
-      // Seamless fallback to trusted single login credentials
+      // Seamless fallback to trusted credentials ONLY in local demonstration mode
       const result = login(email, password);
       if (!result.success || !result.user) {
         setError(result.message || 'Invalid credentials.');

@@ -27,14 +27,20 @@ export const authService = {
       };
     }
 
+    // Security Hardening: strictly restrict self-registration to 'traveler' or 'buddy'.
+    // Under no circumstances can a user register directly as 'admin'.
+    const safeRole: 'traveler' | 'buddy' = role === 'buddy' ? 'buddy' : 'traveler';
+    const cleanName = name.trim().slice(0, 100);
+    const cleanEmail = email.trim().toLowerCase().slice(0, 254);
+
     try {
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(),
+        email: cleanEmail,
         password,
         options: {
           data: {
-            full_name: name.trim(),
-            role,
+            full_name: cleanName,
+            role: safeRole,
           },
         },
       });
@@ -50,10 +56,10 @@ export const authService = {
       // Upsert profile record in public.profiles table
       const profile: AuthUser = {
         id: data.user.id,
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        role,
-        title: role === 'buddy' ? 'Travel Companion Candidate' : 'Heritage Traveler',
+        name: cleanName,
+        email: cleanEmail,
+        role: safeRole,
+        title: safeRole === 'buddy' ? 'Travel Companion Candidate' : 'Heritage Traveler',
       };
 
       await supabase.from('profiles').upsert([
@@ -111,14 +117,24 @@ export const authService = {
         .single();
 
       if (profileErr || !profileData) {
-        // Fallback to auth metadata if profile query hasn't synced
-        const fallbackRole = (data.user.user_metadata?.role as 'traveler' | 'buddy' | 'admin') || 'traveler';
+        // Fallback to auth metadata if profile query hasn't synced.
+        // Security: never grant admin role from unverified metadata unless strictly matching the verified admin email.
+        const metaRole = data.user.user_metadata?.role;
+        const normalizedEmail = (data.user.email || email).toLowerCase();
+        let fallbackRole: 'traveler' | 'buddy' | 'admin' = 'traveler';
+
+        if (metaRole === 'admin' && normalizedEmail === 'admin@travelonbuddy.com') {
+          fallbackRole = 'admin';
+        } else if (metaRole === 'buddy') {
+          fallbackRole = 'buddy';
+        }
+
         const user: AuthUser = {
           id: data.user.id,
           name: data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'User',
           email: data.user.email || email,
           role: fallbackRole,
-          title: fallbackRole === 'admin' ? 'Operations Director' : 'Traveler',
+          title: fallbackRole === 'admin' ? 'Operations Director' : (fallbackRole === 'buddy' ? 'Travel Companion Candidate' : 'Heritage Traveler'),
         };
         return { success: true, user };
       }
@@ -202,11 +218,21 @@ export const authService = {
         };
       }
 
+      const normalizedEmail = (user.email || '').toLowerCase();
+      const metaRole = user.user_metadata?.role;
+      let fallbackRole: 'traveler' | 'buddy' | 'admin' = 'traveler';
+
+      if (metaRole === 'admin' && normalizedEmail === 'admin@travelonbuddy.com') {
+        fallbackRole = 'admin';
+      } else if (metaRole === 'buddy') {
+        fallbackRole = 'buddy';
+      }
+
       return {
         id: user.id,
         name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
         email: user.email || '',
-        role: user.user_metadata?.role || 'traveler',
+        role: fallbackRole,
       };
     } catch (err) {
       console.error('Error getting current user:', err);

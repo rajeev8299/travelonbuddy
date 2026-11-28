@@ -70,6 +70,20 @@ const ProtectedRoleRoute: React.FC<{
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Double-check verification for admin access:
+  // Even if a user state claims 'admin', strictly verify against authorized admin identities.
+  if (allowedRole === 'admin') {
+    const isVerifiedAdmin =
+      currentUser.role === 'admin' &&
+      (currentUser.email.toLowerCase() === 'admin@travelonbuddy.com' ||
+        currentUser.id === 'user-admin-1');
+
+    if (!isVerifiedAdmin) {
+      console.warn('Unauthorized admin access attempt intercepted and blocked.');
+      return <Navigate to="/" replace />;
+    }
+  }
+
   if (currentUser.role !== allowedRole) {
     // Authenticated but unauthorized: redirect to user's assigned dashboard
     if (currentUser.role === 'traveler') {

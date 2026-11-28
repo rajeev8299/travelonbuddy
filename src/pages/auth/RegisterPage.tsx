@@ -8,7 +8,7 @@ import { authService } from '../../services/authService';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
-  const { showToast, login, t, language } = useApp();
+  const { showToast, login, setAuthUser, t, language } = useApp();
   const [accountType, setAccountType] = useState<'traveler' | 'buddy'>('traveler');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -42,6 +42,10 @@ export const RegisterPage: React.FC = () => {
           setError(regRes.message || 'Registration could not be completed.');
           setIsLoading(false);
           return;
+        }
+
+        if (regRes.user) {
+          setAuthUser(regRes.user);
         }
 
         showToast(

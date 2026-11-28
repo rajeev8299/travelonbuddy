@@ -189,11 +189,11 @@ export const BookingSystemPage: React.FC = () => {
       durationText: pricing.durationLabel,
       travelerCount,
       travelerCountryCity: destinationCity,
-      travelerName: travelerName || (currentUser?.name || 'Traveler Guest'),
-      travelerEmail: travelerEmail || (currentUser?.email || 'guest@example.com'),
-      travelerPhone: travelerPhone || '+91 98201 44521',
-      pickupLocation,
-      preferredLanguage,
+      travelerName: (travelerName || currentUser?.name || 'Traveler Guest').trim().slice(0, 100),
+      travelerEmail: (travelerEmail || currentUser?.email || 'guest@example.com').trim().toLowerCase().slice(0, 254),
+      travelerPhone: (travelerPhone || '+91 98201 44521').trim().slice(0, 30),
+      pickupLocation: pickupLocation.trim().slice(0, 200),
+      preferredLanguage: preferredLanguage.slice(0, 50),
       interests: [tripExperienceType],
       selectedPlaces: selectedActivities,
       crowdPreference: 'Balanced Experiences',
@@ -201,7 +201,7 @@ export const BookingSystemPage: React.FC = () => {
       assignedBuddyId: activeBuddy ? activeBuddy.id : undefined,
       assignedBuddyName: activeBuddy ? activeBuddy.name : undefined,
       specialRequests: specialRequests
-        ? `${specialRequests} (Companion Chosen: ${activeBuddy?.name || 'Any'})`
+        ? `${specialRequests.trim().slice(0, 500)} (Companion Chosen: ${activeBuddy?.name || 'Any'})`
         : `Selected Companion: ${activeBuddy?.name || 'Any'}`,
       priceBreakdown: {
         baseRate: pricing.baseRate,

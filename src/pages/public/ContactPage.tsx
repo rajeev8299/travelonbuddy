@@ -13,14 +13,24 @@ export const ContactPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !message) return;
+    const trimmedName = name.trim().slice(0, 100);
+    const trimmedEmail = email.trim().toLowerCase().slice(0, 254);
+    const trimmedPhone = phone.trim().slice(0, 30);
+    const trimmedSubject = (subject.trim() || 'General Travel Enquiry').slice(0, 150);
+    const trimmedMessage = message.trim().slice(0, 3000);
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) return;
+
+    // Strict email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) return;
 
     addEnquiry({
-      name,
-      email,
-      phone,
-      subject: subject || 'General Travel Enquiry',
-      message,
+      name: trimmedName,
+      email: trimmedEmail,
+      phone: trimmedPhone,
+      subject: trimmedSubject,
+      message: trimmedMessage,
     });
 
     setSubmitted(true);
@@ -125,6 +135,7 @@ export const ContactPage: React.FC = () => {
                       type="text"
                       placeholder="e.g. Shalini Verma"
                       value={name}
+                      maxLength={100}
                       onChange={(e) => setName(e.target.value)}
                       className="w-full p-3 rounded-xl border border-sand-border text-xs focus:outline-none focus:border-saffron"
                       required
@@ -137,6 +148,7 @@ export const ContactPage: React.FC = () => {
                       type="email"
                       placeholder="name@example.com"
                       value={email}
+                      maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full p-3 rounded-xl border border-sand-border text-xs focus:outline-none focus:border-saffron"
                       required
@@ -149,6 +161,7 @@ export const ContactPage: React.FC = () => {
                       type="tel"
                       placeholder="+91 98765 43210"
                       value={phone}
+                      maxLength={30}
                       onChange={(e) => setPhone(e.target.value)}
                       className="w-full p-3 rounded-xl border border-sand-border text-xs focus:outline-none focus:border-saffron"
                     />
@@ -160,6 +173,7 @@ export const ContactPage: React.FC = () => {
                       type="text"
                       placeholder="e.g. Senior citizen tour inquiry"
                       value={subject}
+                      maxLength={150}
                       onChange={(e) => setSubject(e.target.value)}
                       className="w-full p-3 rounded-xl border border-sand-border text-xs focus:outline-none focus:border-saffron"
                     />
@@ -171,6 +185,7 @@ export const ContactPage: React.FC = () => {
                       rows={5}
                       placeholder="Please let us know how we can assist with your Varanasi journey..."
                       value={message}
+                      maxLength={3000}
                       onChange={(e) => setMessage(e.target.value)}
                       className="w-full p-3 rounded-xl border border-sand-border text-xs focus:outline-none focus:border-saffron"
                       required
