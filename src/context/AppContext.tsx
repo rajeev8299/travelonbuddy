@@ -315,11 +315,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Authenticated user state loaded from session storage
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
+    // When Supabase is active, do NOT trust localStorage for admin elevation before live session check
     try {
       const stored = localStorage.getItem('tob_auth_user');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && typeof parsed === 'object' && parsed.email) {
+          if (isSupabaseConfigured()) {
+            // Only hydrate non-privileged identity until Supabase verifies session
+            const email = String(parsed.email).trim().toLowerCase().slice(0, 254);
+            return {
+              id: String(parsed.id || 'usr-pending').slice(0, 50),
+              name: String(parsed.name || 'User').slice(0, 100),
+              email,
+              role: parsed.role === 'buddy' ? 'buddy' : 'traveler',
+            };
+          }
           // Verify user against trusted directory in demo/offline mode
           const found = TRUSTED_USERS.find(u => u.email.toLowerCase() === String(parsed.email).toLowerCase());
           if (found) {
@@ -402,6 +413,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       authService.getCurrentUser().then((user) => {
         if (user) {
           setAuthUser(user);
+        } else {
+          // Clear any stale or spoofed localStorage session if Supabase session is absent
+          setCurrentUser(null);
+          setActiveRoleState('public');
+          try {
+            localStorage.removeItem('tob_auth_user');
+          } catch {
+            // ignore
+          }
         }
       }).catch((err) => {
         console.error('Session sync error from Supabase:', err);

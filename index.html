@@ -35,12 +35,16 @@
 
       route = route.replace(/^\/+/, '');
 
-      if (route.split('/').includes('..')) {
+      // Security: strictly allow only safe relative route paths (block open redirects, protocol schemes, traversal)
+      if (!/^[a-zA-Z0-9/_-]*$/.test(route) || route.split('/').includes('..')) {
         return;
       }
 
-      var search = params.get('__tob_search') || '';
-      var hash = params.get('__tob_hash') || '';
+      var rawSearch = params.get('__tob_search') || '';
+      var rawHash = params.get('__tob_hash') || '';
+
+      var search = /^\?[a-zA-Z0-9_=&%.-]*$/.test(rawSearch) ? rawSearch : '';
+      var hash = /^#[a-zA-Z0-9/_-]*$/.test(rawHash) ? rawHash : '';
 
       var restoredUrl = appBase + route + search + hash;
 
@@ -69,6 +73,7 @@
   />
 
   <meta name="theme-color" content="#FF5F1F" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <meta
     name="apple-mobile-web-app-capable"

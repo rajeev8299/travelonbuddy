@@ -11,36 +11,117 @@ initDatabase();
 
 export const app = express();
 
-// Security and utility middleware
-app.use(helmet());
-app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '1mb' }));
+// ─── ALLOWED ORIGINS ──────────────────────────────────────────────────────────
+// Only trust verified TravelOnBuddy front-end origins. '*' is never allowed.
+const ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || [
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'https://rajeev8299.github.io',
+  'https://travelonbuddy.com',
+  'https://www.travelonbuddy.com',
+].join(','))
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 
-// Health check endpoint
+// ─── SECURITY MIDDLEWARE ──────────────────────────────────────────────────────
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'", 'https:', 'data:'],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests: [],
+      },
+    },
+    hsts: {
+      maxAge: 31536000, // 1 year
+      includeSubDomains: true,
+      preload: true,
+    },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    noSniff: true,
+    xssFilter: true,
+    frameguard: { action: 'deny' },
+    hidePoweredBy: true,
+  })
+);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow server-to-server requests (no Origin header) only in development
+      if (!origin) {
+        if (process.env.NODE_ENV !== 'production') {
+          return callback(null, true);
+        }
+        return callback(new Error('Direct server-to-server requests blocked in production'));
+      }
+      if (ALLOWED_ORIGINS.includes(origin)) {
+        return callback(null, true);
+      }
+      console.warn(`[CORS] Blocked request from unauthorized origin: ${origin}`);
+      return callback(new Error('Not allowed by CORS policy'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600, // 10 minutes preflight cache
+  })
+);
+
+// Body size limits — prevents request body size DoS
+app.use(express.json({ limit: '64kb' }));
+app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+
+// Remove server identity hints
+app.disable('x-powered-by');
+app.disable('etag'); // Prevents caching fingerprinting
+
+// ─── SECURITY HEADERS ─────────────────────────────────────────────────────────
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  next();
+});
+
+// ─── HEALTH CHECK ─────────────────────────────────────────────────────────────
+// Expose minimal info — don't reveal DB paths in production
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    database: 'SQLite (WAL mode)',
-    databasePath: dbPath,
+    ...(process.env.NODE_ENV !== 'production' && { databasePath: dbPath }),
   });
 });
 
-// Mount modular API routers
+// ─── API ROUTERS ──────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api/buddies', buddiesRouter);
 app.use('/api/analytics', analyticsRouter);
 
-// Global 404 handler for unmatched backend API routes
+// ─── 404 HANDLER ──────────────────────────────────────────────────────────────
 app.use('/api/*', (req, res) => {
   res.status(404).json({ success: false, error: 'API endpoint not found' });
 });
 
-// Centralized error handler (no stack trace exposure in production)
-app.use((err, req, res, next) => {
-  console.error('Unhandled server exception:', err);
+// ─── GLOBAL ERROR HANDLER ─────────────────────────────────────────────────────
+// Never expose stack traces or internal errors to clients
+app.use((err, req, res, _next) => {
+  if (err.message === 'Not allowed by CORS policy') {
+    return res.status(403).json({ success: false, error: 'Origin not permitted' });
+  }
+  console.error('[SERVER ERROR]', err.message);
   res.status(500).json({
     success: false,
-    error: process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message,
+    error: 'Internal server error', // Never expose err.message in production
   });
 });

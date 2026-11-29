@@ -9,6 +9,31 @@ export interface EmailDispatchResult {
 }
 
 /**
+ * Escape HTML special characters to prevent HTML Injection / XSS in email clients.
+ */
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Validate URLs for safe https/http rendering in email templates.
+ */
+function safeUrl(url: string | undefined): string {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? escapeHtml(parsed.toString()) : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Generate a responsive, high-fidelity HTML email template adhering to TravelOnBuddy design standards.
  * Saffron: #FF5F1F | Dark Charcoal: #1D1D1F | Ivory Background: #FAFAF8 | Card Border: #E8E8E6
  */
@@ -272,7 +297,7 @@ export function generateBookingConfirmationHtml(
       <!-- Content -->
       <div class="content">
         <p class="greeting">
-          Dear <strong>${booking.travelerName}</strong>,<br>
+          Dear <strong>${escapeHtml(booking.travelerName)}</strong>,<br>
           We are pleased to confirm your upcoming travel companion booking. Your selected Travel Buddy has accepted the assignment, all validations are complete, and your booking status is now officially <strong>Confirmed</strong>.
         </p>
 
@@ -280,7 +305,7 @@ export function generateBookingConfirmationHtml(
         <div class="booking-ref-box">
           <div>
             <div style="font-size: 11px; color: #86868B; text-transform: uppercase; font-weight: 600;">Booking Reference</div>
-            <div style="font-size: 18px; font-weight: 800; font-family: monospace; color: #1D1D1F; letter-spacing: 0.05em;">${booking.bookingRef}</div>
+            <div style="font-size: 18px; font-weight: 800; font-family: monospace; color: #1D1D1F; letter-spacing: 0.05em;">${escapeHtml(booking.bookingRef)}</div>
           </div>
           <div style="text-align: right;">
             <div style="font-size: 11px; color: #86868B; text-transform: uppercase; font-weight: 600;">Status</div>
@@ -292,10 +317,10 @@ export function generateBookingConfirmationHtml(
         <span class="section-title">Your Assigned Travel Buddy</span>
         <div class="buddy-card">
           <div class="buddy-header">
-            <img src="${buddy.avatar}" alt="${buddy.name}" class="buddy-avatar" />
+            <img src="${safeUrl(buddy.avatar)}" alt="${escapeHtml(buddy.name)}" class="buddy-avatar" />
             <div class="buddy-meta">
-              <h3>${buddy.name}</h3>
-              <div style="font-size: 12px; color: #FF5F1F; font-weight: 600; margin-bottom: 4px;">${buddy.title}</div>
+              <h3>${escapeHtml(buddy.name)}</h3>
+              <div style="font-size: 12px; color: #FF5F1F; font-weight: 600; margin-bottom: 4px;">${escapeHtml(buddy.title)}</div>
               <span class="verified-tag">✓ ID & Police Verified Companion</span>
             </div>
           </div>
@@ -303,35 +328,35 @@ export function generateBookingConfirmationHtml(
           <table class="buddy-details-table">
             <tr>
               <td class="label">Verified Contact:</td>
-              <td class="val" style="color: #FF5F1F; font-family: monospace; font-size: 14px;">${buddy.contactNumber || '+91 98390 12044'}</td>
+              <td class="val" style="color: #FF5F1F; font-family: monospace; font-size: 14px;">${escapeHtml(buddy.contactNumber || '+91 98390 12044')}</td>
             </tr>
             ${buddy.allowEmailShare && buddy.contactEmail ? `
             <tr>
               <td class="label">Verified Email:</td>
-              <td class="val">${buddy.contactEmail}</td>
+              <td class="val">${escapeHtml(buddy.contactEmail)}</td>
             </tr>` : ''}
             <tr>
               <td class="label">Native Location:</td>
-              <td class="val">${buddy.nativeOf}</td>
+              <td class="val">${escapeHtml(buddy.nativeOf)}</td>
             </tr>
             <tr>
               <td class="label">Languages Spoken:</td>
-              <td class="val">${buddy.languages.join(', ')}</td>
+              <td class="val">${escapeHtml(buddy.languages.join(', '))}</td>
             </tr>
             <tr>
               <td class="label">Companion Experience:</td>
-              <td class="val">${buddy.experienceYears}+ Years (${buddy.ratingDemo}★ Verified Rating, ${buddy.totalTripsDemo}+ Accompanied Trips)</td>
+              <td class="val">${escapeHtml(buddy.experienceYears)}+ Years (${escapeHtml(buddy.ratingDemo)}★ Verified Rating, ${escapeHtml(buddy.totalTripsDemo)}+ Accompanied Trips)</td>
             </tr>
           </table>
 
           <div style="margin-top: 14px; font-size: 12px; color: #515154; line-height: 1.5; font-style: italic;">
-            "${buddy.bio}"
+            "${escapeHtml(buddy.bio)}"
           </div>
 
           <!-- Contact CTAs -->
           <div class="btn-group">
-            <a href="${telLink}" class="btn-call">📞 Call Travel Buddy Directly</a>
-            ${buddy.allowWhatsAppContact ? `<a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 Chat on WhatsApp</a>` : ''}
+            <a href="${escapeHtml(telLink)}" class="btn-call">📞 Call Travel Buddy Directly</a>
+            ${buddy.allowWhatsAppContact ? `<a href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 Chat on WhatsApp</a>` : ''}
           </div>
         </div>
 
@@ -340,32 +365,32 @@ export function generateBookingConfirmationHtml(
         <div class="info-grid">
           <div class="info-row">
             <span class="info-label">Destination / Region:</span>
-            <span class="info-value">${destinationTitle}</span>
+            <span class="info-value">${escapeHtml(destinationTitle)}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Travel Date(s):</span>
-            <span class="info-value">${booking.startDate}${booking.isMultiDay && booking.endDate !== booking.startDate ? ` to ${booking.endDate}` : ''}</span>
+            <span class="info-value">${escapeHtml(booking.startDate)}${booking.isMultiDay && booking.endDate !== booking.startDate ? ` to ${escapeHtml(booking.endDate)}` : ''}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Starting Time:</span>
-            <span class="info-value">${booking.startTime || '08:00 AM'}</span>
+            <span class="info-value">${escapeHtml(booking.startTime || '08:00 AM')}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Duration:</span>
-            <span class="info-value">${booking.durationText}</span>
+            <span class="info-value">${escapeHtml(booking.durationText)}</span>
           </div>
           <div class="info-row">
             <span class="info-label">Traveler Party Size:</span>
-            <span class="info-value">${booking.travelerCount} Person(s)</span>
+            <span class="info-value">${escapeHtml(booking.travelerCount)} Person(s)</span>
           </div>
           <div class="info-row">
             <span class="info-label">Pickup & Meeting Point:</span>
-            <span class="info-value">${booking.pickupLocation}</span>
+            <span class="info-value">${escapeHtml(booking.pickupLocation)}</span>
           </div>
           ${booking.selectedPlaces && booking.selectedPlaces.length > 0 ? `
           <div class="info-row">
             <span class="info-label">Custom Highlights:</span>
-            <span class="info-value">${booking.selectedPlaces.join(', ')}</span>
+            <span class="info-value">${escapeHtml(booking.selectedPlaces.join(', '))}</span>
           </div>` : ''}
           <div class="info-row">
             <span class="info-label">Payment Status:</span>
@@ -376,23 +401,23 @@ export function generateBookingConfirmationHtml(
         <!-- Section: Essential Instructions -->
         <div class="instructions-box">
           <strong>Important Coordination Notes:</strong><br>
-          • Your Travel Buddy will greet you at <strong>${booking.pickupLocation}</strong> at <strong>${booking.startTime || '08:00 AM'}</strong>.<br>
-          • Please save your companion's phone number (${buddy.contactNumber || '+91 98390 12044'}) in your phone for instant coordination on the trip date.<br>
-          • If your train/flight is delayed or pickup location shifts, kindly alert your companion or call our Varanasi regional line at ${supportPhone}.
+          • Your Travel Buddy will greet you at <strong>${escapeHtml(booking.pickupLocation)}</strong> at <strong>${escapeHtml(booking.startTime || '08:00 AM')}</strong>.<br>
+          • Please save your companion's phone number (${escapeHtml(buddy.contactNumber || '+91 98390 12044')}) in your phone for instant coordination on the trip date.<br>
+          • If your train/flight is delayed or pickup location shifts, kindly alert your companion or call our Varanasi regional line at ${escapeHtml(supportPhone)}.
         </div>
 
         <!-- Support Info -->
         <div style="font-size: 12px; color: #6E6E73; line-height: 1.5; padding: 12px 0;">
           Need assistance? Our operations helpdesk is active daily 8:00 AM – 8:00 PM IST.<br>
-          Direct line: <strong>${supportPhone}</strong> | Email: <strong>${supportEmail}</strong>
+          Direct line: <strong>${escapeHtml(supportPhone)}</strong> | Email: <strong>${escapeHtml(supportEmail)}</strong>
         </div>
       </div>
 
       <!-- Footer -->
       <div class="footer">
         © ${new Date().getFullYear()} TravelOnBuddy Platforms Ltd. All rights reserved.<br>
-        Regional Operations: ${officeAddress}<br>
-        This email was sent to <strong style="color: #1D1D1F;">${booking.travelerEmail}</strong> because a confirmed companion booking was approved on your account.<br>
+        Regional Operations: ${escapeHtml(officeAddress)}<br>
+        This email was sent to <strong style="color: #1D1D1F;">${escapeHtml(booking.travelerEmail)}</strong> because a confirmed companion booking was approved on your account.<br>
         TravelOnBuddy enforces strict privacy safeguards: your companion's direct phone number is shared solely with you for this confirmed trip.
       </div>
     </div>

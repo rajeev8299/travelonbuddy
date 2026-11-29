@@ -24,6 +24,7 @@ export default defineConfig(({ command }) => {
     build: {
       target: 'esnext',
       cssCodeSplit: true,
+      sourcemap: false,
 
       rollupOptions: {
         output: {

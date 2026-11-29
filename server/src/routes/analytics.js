@@ -1,42 +1,80 @@
 import { Router } from 'express';
 import { db } from '../db.js';
 import { requireAuth, requireAdmin } from '../auth.js';
+import crypto from 'node:crypto';
 
 export const analyticsRouter = Router();
+
+/** Allowed page path characters whitelist — prevents injection via path params */
+const PATH_REGEX = /^[a-zA-Z0-9/_\-?=&%.]+$/;
+
+/** Rate-limit tracker for analytics tracking endpoint (simple in-memory per IP) */
+const trackRateLimiter = new Map();
+const TRACK_LIMIT = 60;         // max 60 events per window per IP
+const TRACK_WINDOW_MS = 60_000; // 1 minute window
+
+function checkTrackRateLimit(ip) {
+  const now = Date.now();
+  const entry = trackRateLimiter.get(ip);
+  if (!entry || now - entry.windowStart > TRACK_WINDOW_MS) {
+    trackRateLimiter.set(ip, { count: 1, windowStart: now });
+    return true;
+  }
+  entry.count++;
+  if (entry.count > TRACK_LIMIT) return false;
+  return true;
+}
 
 /**
  * Public Endpoint: Track a page view event from client SPA
  * POST /api/analytics/track
+ * Rate-limited & input-validated to prevent abuse / data poisoning
  */
 analyticsRouter.post('/track', (req, res) => {
-  const { visitorId, pagePath, userRole, sessionId } = req.body;
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
 
+  // Rate limit check
+  if (!checkTrackRateLimit(clientIp)) {
+    return res.status(429).json({ success: false, error: 'Too many requests. Please slow down.' });
+  }
+
+  const { visitorId, pagePath, sessionId } = req.body;
+
+  // Validate required fields
   if (!visitorId || !pagePath) {
     return res.status(400).json({ success: false, error: 'visitorId and pagePath are required' });
   }
 
-  const cleanPath = String(pagePath).slice(0, 255);
-  const cleanVid = String(visitorId).slice(0, 100);
-  const cleanSid = sessionId ? String(sessionId).slice(0, 100) : null;
-  const cleanRole = userRole ? String(userRole).slice(0, 50) : 'anonymous';
-  const eventId = `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  // Sanitize and validate page path to prevent injection
+  const rawPath = String(pagePath).slice(0, 255);
+  if (!PATH_REGEX.test(rawPath)) {
+    return res.status(400).json({ success: false, error: 'Invalid page path format' });
+  }
+
+  const cleanPath = rawPath;
+  const cleanVid = String(visitorId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 100);
+  const cleanSid = sessionId ? String(sessionId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 100) : null;
+
+  // Never store role from client request — always default anonymous
+  const eventId = `evt_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
 
   try {
     const stmt = db.prepare(`
       INSERT INTO visitor_events (id, visitor_id, user_role, page_path, event_type, session_id)
-      VALUES (?, ?, ?, ?, 'PAGE_VIEW', ?)
+      VALUES (?, ?, 'anonymous', ?, 'PAGE_VIEW', ?)
     `);
-    stmt.run(eventId, cleanVid, cleanRole, cleanPath, cleanSid);
-    return res.status(201).json({ success: true, eventId });
+    stmt.run(eventId, cleanVid, cleanPath, cleanSid);
+    return res.status(201).json({ success: true });
   } catch (err) {
-    console.error('Error inserting visitor event:', err);
+    console.error('[ANALYTICS] Error inserting visitor event:', err.message);
     return res.status(500).json({ success: false, error: 'Failed to record event' });
   }
 });
 
 /**
  * Admin Protected: Analytics Overview Summary
- * GET /api/admin/analytics/overview
+ * GET /api/analytics/admin/overview
+ * Uses parameterized queries — no string interpolation
  */
 analyticsRouter.get('/admin/overview', requireAuth, requireAdmin, (req, res) => {
   try {
@@ -64,11 +102,6 @@ analyticsRouter.get('/admin/overview', requireAuth, requireAdmin, (req, res) => 
       SELECT COUNT(DISTINCT visitor_id) as count
       FROM visitor_events
     `);
-    const registeredUsersStmt = db.prepare(`
-      SELECT COUNT(DISTINCT user_id) as count
-      FROM visitor_events
-      WHERE user_id IS NOT NULL
-    `);
 
     return res.json({
       success: true,
@@ -78,21 +111,26 @@ analyticsRouter.get('/admin/overview', requireAuth, requireAdmin, (req, res) => 
         thisWeekVisitors: thisWeekVisitorsStmt.get().count,
         thisMonthVisitors: thisMonthVisitorsStmt.get().count,
         totalUniqueVisitors: totalUniqueStmt.get().count,
-        registeredUsersVisited: registeredUsersStmt.get().count,
       },
     });
   } catch (err) {
-    console.error('Error fetching analytics overview:', err);
+    console.error('[ANALYTICS] Error fetching overview:', err.message);
     return res.status(500).json({ success: false, error: 'Failed to aggregate analytics' });
   }
 });
 
 /**
  * Admin Protected: Daily Hourly Breakdown
- * GET /api/admin/analytics/daily
+ * GET /api/analytics/admin/daily
+ * Input validated with strict date format check
  */
 analyticsRouter.get('/admin/daily', requireAuth, requireAdmin, (req, res) => {
-  const targetDate = req.query.date || new Date().toISOString().split('T')[0];
+  // Strict ISO date format validation — prevents injection via query param
+  const rawDate = req.query.date;
+  const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+  const targetDate = (rawDate && ISO_DATE_REGEX.test(String(rawDate))) 
+    ? String(rawDate) 
+    : new Date().toISOString().split('T')[0];
 
   try {
     const stmt = db.prepare(`
@@ -108,6 +146,7 @@ analyticsRouter.get('/admin/daily', requireAuth, requireAdmin, (req, res) => {
     const rows = stmt.all(targetDate);
     return res.json({ success: true, date: targetDate, data: rows });
   } catch (err) {
+    console.error('[ANALYTICS] Daily query error:', err.message);
     return res.status(500).json({ success: false, error: 'Database query failed' });
   }
 });

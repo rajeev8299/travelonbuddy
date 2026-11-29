@@ -1,24 +1,52 @@
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
+import { db } from './db.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'tob_dev_jwt_secret_change_in_production_2026';
+// ⚠️  JWT_SECRET MUST be set via environment variable in production.
+// Generate a strong secret: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('[FATAL] JWT_SECRET environment variable is not set. Refusing to start in production.');
+    process.exit(1);
+  } else {
+    // Dev-only fallback — clearly marked so it cannot be missed
+    console.warn('[SECURITY WARNING] JWT_SECRET not set — using ephemeral random secret. All tokens will be invalidated on restart.');
+  }
+}
+
+// Use a per-process ephemeral key in dev if none provided, so dev tokens never accidentally work in prod
+const EFFECTIVE_SECRET = JWT_SECRET || crypto.randomBytes(64).toString('hex');
+
+/** Token expiry: 2 hours for access tokens (short-lived for security) */
+const TOKEN_EXPIRY = process.env.JWT_EXPIRY || '2h';
 
 /**
- * Signs a JWT access token for an authenticated user
+ * Signs a JWT access token for an authenticated user.
+ * Only id, email, and role are encoded — no sensitive fields.
  */
 export function signToken(user) {
   return jwt.sign(
     {
+      sub: user.id,          // 'sub' is the standard JWT claim for subject
       id: user.id,
       email: user.email,
       role: user.role,
     },
-    JWT_SECRET,
-    { expiresIn: '7d' }
+    EFFECTIVE_SECRET,
+    {
+      expiresIn: TOKEN_EXPIRY,
+      algorithm: 'HS256',
+      issuer: 'travelonbuddy-api',
+      audience: 'travelonbuddy-client',
+    }
   );
 }
 
 /**
- * Authentication Middleware: Verifies Bearer JWT token
+ * Authentication Middleware: Verifies Bearer JWT token.
+ * Validates algorithm, issuer, and audience to prevent algorithm-confusion attacks.
  */
 export function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -27,21 +55,48 @@ export function requireAuth(req, res, next) {
   }
 
   const token = authHeader.split(' ')[1];
+
+  // Reject tokens that are suspiciously long (possible DoS or token-stuffing)
+  if (token.length > 2048) {
+    return res.status(401).json({ success: false, error: 'Invalid token format' });
+  }
+
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, EFFECTIVE_SECRET, {
+      algorithms: ['HS256'],          // Explicitly whitelist — prevents 'alg: none' attack
+      issuer: 'travelonbuddy-api',
+      audience: 'travelonbuddy-client',
+    });
     req.user = decoded;
     next();
   } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ success: false, error: 'Session expired. Please log in again.' });
+    }
     return res.status(401).json({ success: false, error: 'Invalid or expired authentication token' });
   }
 }
 
 /**
  * Authorization Middleware: Strictly ensures user role is 'admin'
+ * and verifies against the live SQLite database that the user is still active and admin.
  */
 export function requireAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'admin') {
+    console.warn(`[SECURITY] Admin access denied for user ${req.user?.id || 'unknown'} with role ${req.user?.role || 'none'} on ${req.method} ${req.originalUrl}`);
     return res.status(403).json({ success: false, error: 'Access denied: Administrator privileges required' });
   }
+
+  try {
+    const dbUser = db.prepare('SELECT role, status FROM users WHERE id = ?').get(req.user.id);
+    if (!dbUser || dbUser.role !== 'admin' || dbUser.status !== 'active') {
+      console.warn(`[SECURITY] Revoked or non-admin DB record attempted admin access: ${req.user.id}`);
+      return res.status(403).json({ success: false, error: 'Access denied: Administrator privileges required' });
+    }
+  } catch (err) {
+    console.error('[SECURITY] Failed DB role verification:', err.message);
+    return res.status(500).json({ success: false, error: 'Authorization check failed' });
+  }
+
   next();
 }

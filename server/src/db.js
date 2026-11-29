@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -171,12 +172,17 @@ export function initDatabase() {
       INSERT INTO users (id, name, email, password_hash, role, status)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
-    // Placeholder salt-hashed credential for admin
+    // Use ADMIN_INITIAL_PASSWORD env var or generate an unguessable random bootstrap secret
+    const adminPass = process.env.ADMIN_INITIAL_PASSWORD || crypto.randomBytes(24).toString('hex');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derivedKey = crypto.scryptSync(adminPass, salt, 64).toString('hex');
+    const storedHash = `scrypt:${salt}:${derivedKey}`;
+
     insertAdmin.run(
       'user-admin-1',
       'System Operations Director',
       'admin@travelonbuddy.com',
-      'sha256_mock_hash_for_demo_purposes',
+      storedHash,
       'admin',
       'active'
     );
