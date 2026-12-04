@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 export const FAQsPage: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [openId, setOpenId] = useState<string | null>(FAQS_DATA[0].id);
-  const [query, setQuery] = useState('');
+  const [query] = useState('');
 
   const categories = ['All', 'General', 'Booking & Buddies', 'Safety', 'Pricing & Cancellation'];
 

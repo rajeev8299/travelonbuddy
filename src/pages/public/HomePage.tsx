@@ -103,9 +103,9 @@ export const HomePage: React.FC = () => {
         {/* Cinematic Travel Photograph with Refined Rounded Border Frame */}
         <div className="mt-12 sm:mt-16 relative rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-[0_8px_40px_rgba(0,0,0,0.06)] aspect-[16/10] sm:aspect-[21/10] lg:aspect-[24/10] group animate-fade-up delay-300">
           <picture className="w-full h-full block">
-            <source srcSet={getAssetUrl('images/hero/varanasi-dashashwamedh-ghat.webp')} type="image/webp" />
+            <source srcSet={getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')} type="image/jpeg" />
             <img
-              src={getAssetUrl('images/hero/varanasi-dashashwamedh-ghat.jpg')}
+              src={getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')}
               alt="Companionship along Dashashwamedh Ghat & River Ganga in Varanasi, India"
               fetchPriority="high"
               loading="eager"
@@ -126,17 +126,19 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 2. INTRODUCTION SECTION — Spacious, Editorial, Minimal */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center">
-        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#F28C28] block mb-4">
-          {t.intro.eyebrow}
-        </span>
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.15] text-balance">
-          {t.intro.titlePart1} <br className="hidden sm:inline" />
-          <span className="text-[#6E6E73] font-normal">{t.intro.titlePart2}</span>
-        </h2>
-        <p className="mt-8 text-base sm:text-lg md:text-xl text-[#6E6E73] font-light leading-relaxed max-w-3xl mx-auto text-balance">
-          {t.intro.description}
-        </p>
+      <section className="w-full py-20 sm:py-28 lg:py-32 layout-container text-center">
+        <div className="max-w-4xl mx-auto">
+          <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#F28C28] block mb-4">
+            {t.intro.eyebrow}
+          </span>
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.15] text-balance">
+            {t.intro.titlePart1} <br className="hidden sm:inline" />
+            <span className="text-[#6E6E73] font-normal">{t.intro.titlePart2}</span>
+          </h2>
+          <p className="mt-8 text-base sm:text-lg md:text-xl text-[#6E6E73] font-light leading-relaxed max-w-3xl mx-auto text-balance">
+            {t.intro.description}
+          </p>
+        </div>
 
         {/* 3 Pillars in minimal typography */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-16 text-left border-t border-[#E8E8E6] mt-16">

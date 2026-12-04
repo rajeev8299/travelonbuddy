@@ -237,7 +237,6 @@ export async function trackPageView(
 export function getAnalyticsOverview(): AnalyticsOverview {
   const events = getStoredVisitorEvents();
   const todayStr = getKolkataDate();
-  const now = new Date();
 
   // Calculate boundary timestamps in IST
   const todayStart = new Date(`${todayStr}T00:00:00.000Z`).getTime();

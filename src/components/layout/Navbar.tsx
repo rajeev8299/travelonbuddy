@@ -185,7 +185,7 @@ export const Navbar: React.FC = () => {
           />
 
           {/* Compact floating menu panel */}
-          <div className="fixed top-[62px] sm:top-[70px] right-3 sm:right-6 left-auto w-[90vw] max-w-[340px] max-h-[calc(100vh-84px)] overflow-y-auto bg-white/95 backdrop-blur-xl border border-[#E8E8E6] rounded-2xl shadow-xl z-50 p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="fixed top-[62px] sm:top-[70px] right-3 sm:right-6 left-auto w-[min(92vw,340px)] max-h-[calc(100dvh-84px)] overflow-y-auto bg-white/95 backdrop-blur-xl border border-[#E8E8E6] rounded-2xl shadow-xl z-50 p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
             <nav className="flex flex-col space-y-2">
               {navLinks.map((link) => {
                 const isAnchor = link.path.startsWith('/#');

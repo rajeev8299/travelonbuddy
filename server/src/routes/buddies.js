@@ -74,7 +74,7 @@ buddiesRouter.post('/', requireAuth, requireAdmin, (req, res) => {
 buddiesRouter.delete('/:id', requireAuth, requireAdmin, (req, res) => {
   const buddyId = req.params.id;
   // Validate ID format — only allow alphanumeric and underscores
-  if (!buddyId || !/^[a-zA-Z0-9_\-]+$/.test(buddyId) || buddyId.length > 100) {
+  if (!buddyId || !/^[a-zA-Z0-9_-]+$/.test(buddyId) || buddyId.length > 100) {
     return res.status(400).json({ success: false, error: 'Invalid buddy ID format' });
   }
   try {

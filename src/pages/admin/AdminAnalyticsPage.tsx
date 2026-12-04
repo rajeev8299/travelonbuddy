@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Users,
   Eye,
@@ -33,14 +33,19 @@ export const AdminAnalyticsPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [overview, setOverview] = useState<AnalyticsOverview>(getAnalyticsOverview());
   const [dailyData, setDailyData] = useState<{ date: string; hourly: HourlyDataPoint[]; totalVisitors: number; totalPageViews: number; registeredUsers: number }>(
-    getDailyReport(selectedDate)
+    () => getDailyReport(selectedDate)
   );
   const [weeklyData, setWeeklyData] = useState<{ days: DailyDataPoint[]; totalVisitors: number; totalPageViews: number; registeredUsers: number }>(
-    getWeeklyReport()
+    () => getWeeklyReport()
   );
   const [monthlyData, setMonthlyData] = useState<{ days: DailyDataPoint[]; totalVisitors: number; totalPageViews: number; registeredUsers: number }>(
-    getMonthlyReport()
+    () => getMonthlyReport()
   );
+
+  const handleDateChange = (nextDate: string) => {
+    setSelectedDate(nextDate);
+    setDailyData(getDailyReport(nextDate));
+  };
 
   const refreshData = () => {
     setLoading(true);
@@ -52,10 +57,6 @@ export const AdminAnalyticsPage: React.FC = () => {
       setLoading(false);
     }, 200);
   };
-
-  useEffect(() => {
-    setDailyData(getDailyReport(selectedDate));
-  }, [selectedDate]);
 
   // Compute top visited pages
   const allEvents = getStoredVisitorEvents();
@@ -271,7 +272,7 @@ export const AdminAnalyticsPage: React.FC = () => {
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => handleDateChange(e.target.value)}
                 className="px-3 py-1.5 rounded-xl border border-sand-border text-xs text-charcoal focus:outline-none focus:border-saffron"
               />
             </div>

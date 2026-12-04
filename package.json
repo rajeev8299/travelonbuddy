@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/postbuild.mjs",
-    "lint": "oxlint",
+    "lint": "oxlint src server scripts",
     "preview": "vite preview",
     "audit:db": "node scripts/audit-database.mjs"
   },

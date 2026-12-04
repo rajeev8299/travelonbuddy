@@ -128,7 +128,7 @@ export const TravelBookingSearchBar: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto mt-8 sm:mt-10 animate-fade-up delay-250">
+    <div className="w-full max-w-[1440px] mx-auto mt-8 sm:mt-10 animate-fade-up delay-250 min-w-0">
       {validationError && (
         <div className="mb-3 px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-600 flex items-center justify-center gap-2 max-w-md mx-auto">
           <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
@@ -218,7 +218,7 @@ export const TravelBookingSearchBar: React.FC = () => {
         <div className="hidden lg:block w-[1px] h-9 bg-[#E8E8E6]" />
 
         {/* FIELD 4: TRAVELERS NUMBER SELECTOR */}
-        <div className="lg:min-w-[235px] lg:shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 rounded-2xl lg:rounded-full hover:bg-[#FAFAF8] transition-colors border border-transparent hover:border-[#E8E8E6]/60">
+        <div className="lg:min-w-[195px] xl:min-w-[225px] min-w-0 lg:shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 rounded-2xl lg:rounded-full hover:bg-[#FAFAF8] transition-colors border border-transparent hover:border-[#E8E8E6]/60">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FFF7ED] flex items-center justify-center text-[#FF5F1F] shrink-0">
               <Users className="w-4 h-4" />

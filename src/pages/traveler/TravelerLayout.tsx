@@ -48,7 +48,7 @@ export const TravelerLayout: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="min-h-screen bg-sand/30 flex flex-col lg:flex-row text-charcoal">
+    <div className="min-h-screen min-h-[100dvh] w-full min-w-0 bg-sand/30 flex flex-col lg:flex-row text-charcoal">
       {/* Mobile Top Header */}
       <div className="lg:hidden bg-white text-charcoal p-4 flex items-center justify-between border-b border-sand-border shadow-2xs">
         <Link to="/" className="flex items-center gap-2">
@@ -157,7 +157,7 @@ export const TravelerLayout: React.FC = () => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-8 lg:p-10 w-full min-w-0 overflow-x-hidden">
+      <main className="flex-1 p-4 sm:p-8 lg:p-10 w-full min-w-0 overflow-x-clip">
         <Outlet />
       </main>
     </div>

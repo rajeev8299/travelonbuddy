@@ -52,8 +52,8 @@ analyticsRouter.post('/track', (req, res) => {
   }
 
   const cleanPath = rawPath;
-  const cleanVid = String(visitorId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 100);
-  const cleanSid = sessionId ? String(sessionId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 100) : null;
+  const cleanVid = String(visitorId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100);
+  const cleanSid = sessionId ? String(sessionId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100) : null;
 
   // Never store role from client request — always default anonymous
   const eventId = `evt_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;

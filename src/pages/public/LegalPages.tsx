@@ -1,5 +1,4 @@
 import React from 'react';
-import { Shield } from 'lucide-react';
 
 export const LegalPages: React.FC<{ type: 'privacy' | 'terms' | 'cancellation' }> = ({ type }) => {
   if (type === 'privacy') {

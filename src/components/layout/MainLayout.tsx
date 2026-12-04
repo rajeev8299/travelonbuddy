@@ -6,9 +6,9 @@ import { PwaInstallModal } from '../common/PwaInstallModal';
 
 export const MainLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
+    <div className="min-h-screen min-h-[100dvh] w-full min-w-0 flex flex-col bg-ivory text-charcoal">
       <Navbar />
-      <main className="flex-grow">
+      <main className="flex-1 w-full min-w-0">
         <Outlet />
       </main>
       <Footer />

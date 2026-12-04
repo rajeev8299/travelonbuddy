@@ -1,5 +1,3 @@
-import { getAssetUrl } from '../utils/assetHelper';
-
 /**
  * AUTHENTIC REAL PHOTOGRAPHY REGISTRY FOR TRAVELONBUDDY (VARANASI / KASHI)
  * 

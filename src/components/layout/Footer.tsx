@@ -9,11 +9,11 @@ export const Footer: React.FC = () => {
   const { t } = useApp();
 
   return (
-    <footer className="bg-[#FAFAF8] text-[#6E6E73] border-t border-[#E8E8E6] pt-16 pb-12">
+    <footer className="w-full min-w-0 bg-[#FAFAF8] text-[#6E6E73] border-t border-[#E8E8E6] pt-12 sm:pt-16 pb-10 sm:pb-12">
       <div className="layout-container">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-[#E8E8E6]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 pb-10 sm:pb-12 border-b border-[#E8E8E6]">
           {/* Brand Info */}
-          <div className="col-span-2 space-y-3">
+          <div className="sm:col-span-2 space-y-3">
             <Link to="/" className="inline-flex items-center gap-2">
               <img src={getAssetUrl('logo.png')} alt="TravelOnBuddy" className="h-7 w-auto object-contain" />
               <span className="font-sans text-base font-semibold text-[#1D1D1F] tracking-tight">
@@ -60,11 +60,11 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#86868B]">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#86868B] text-center sm:text-left">
           <div>
             &copy; {CURRENT_YEAR} {t.footer.rights}
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link to="/privacy-policy" className="hover:text-[#1D1D1F] transition">{t.footer.privacy}</Link>
             <Link to="/terms-conditions" className="hover:text-[#1D1D1F] transition">{t.footer.terms}</Link>
             <Link to="/cancellation-policy" className="hover:text-[#1D1D1F] transition">{t.footer.cancellation}</Link>
