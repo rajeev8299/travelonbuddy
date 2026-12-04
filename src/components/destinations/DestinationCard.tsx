@@ -13,7 +13,7 @@ export const DestinationCard: React.FC<{ destination: Destination }> = ({ destin
       {/* Editorial Image Canvas with Skeleton Placeholder */}
       <Link
         to={`/destinations/${destination.id}`}
-        className="relative aspect-[16/11] w-full overflow-hidden bg-[#F5F5F3] block"
+        className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F5F3] block"
       >
         {/* Skeleton shimmer layer preventing layout shift */}
         <div
@@ -26,11 +26,11 @@ export const DestinationCard: React.FC<{ destination: Destination }> = ({ destin
           src={destination.coverImage}
           alt={destination.name}
           width="600"
-          height="412"
+          height="450"
           loading="lazy"
           decoding="async"
           onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-cover group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`w-full h-full object-cover object-center group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />

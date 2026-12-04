@@ -15,7 +15,7 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1561361513-2d000a50f0d
 export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
   src,
   alt,
-  aspectRatio = 'aspect-[16/10]',
+  aspectRatio = 'aspect-[4/3]',
   className = '',
   containerClassName = '',
   priority = false,

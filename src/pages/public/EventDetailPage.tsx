@@ -163,11 +163,11 @@ export const EventDetailPage: React.FC = () => {
       </div>
 
       {/* Visual Image Banner */}
-      <div className="w-full h-[360px] sm:h-[480px] rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-md relative group">
+      <div className="w-full h-[clamp(320px,42vw,640px)] min-h-[320px] rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-md relative group">
         <img
           src={event.coverImage}
           alt={event.imageAltText || title}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
