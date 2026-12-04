@@ -101,7 +101,7 @@ export const HomePage: React.FC = () => {
         <TravelBookingSearchBar />
 
         {/* Cinematic Travel Photograph with Refined Rounded Border Frame */}
-        <div className="mt-12 sm:mt-16 relative rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-[0_8px_40px_rgba(0,0,0,0.06)] aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] xl:aspect-[18/9] min-h-[280px] sm:min-h-[380px] lg:min-h-[480px] max-h-[760px] group animate-fade-up delay-300">
+        <div className="mt-12 sm:mt-16 relative rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-[0_8px_40px_rgba(0,0,0,0.06)] aspect-[16/10] sm:aspect-[21/10] lg:aspect-[24/10] group animate-fade-up delay-300">
           <picture className="w-full h-full block">
             <source srcSet={getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')} type="image/jpeg" />
             <img
@@ -324,11 +324,11 @@ export const HomePage: React.FC = () => {
                   <img
                     src={buddy.avatar}
                     alt={buddy.name}
-                    width="80"
-                    height="80"
+                    width="64"
+                    height="64"
                     loading="lazy"
                     decoding="async"
-                    className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover object-top shrink-0"
+                    className="w-16 h-16 rounded-2xl object-cover shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
@@ -428,15 +428,15 @@ export const HomePage: React.FC = () => {
                 className="group flex flex-col justify-between rounded-2xl overflow-hidden bg-[#FAFAF8] border border-[#E8E8E6] p-5 hover:border-[#D2D2D7] hover:shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300"
               >
                 <div className="space-y-4">
-                  <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F5F5F3] relative">
+                  <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F5F5F3] relative">
                     <img
                       src={exp.coverImage}
                       alt={exp.title}
                       loading="lazy"
                       decoding="async"
-                      width="600"
-                      height="450"
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      width="500"
+                      height="312"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[11px] font-semibold text-[#1D1D1F] px-2.5 py-1 rounded-full shadow-2xs">
                       {exp.category}

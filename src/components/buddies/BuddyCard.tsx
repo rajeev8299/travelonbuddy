@@ -30,7 +30,7 @@ export const BuddyCard: React.FC<{ buddy: TravelBuddy }> = ({ buddy }) => {
             <img
               src={buddy.avatar}
               alt={buddy.name}
-              className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+              className="w-16 h-16 rounded-2xl object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               loading="lazy"
             />
             <span

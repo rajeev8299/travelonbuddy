@@ -84,11 +84,11 @@ export const ExperiencesPage: React.FC = () => {
               key={exp.id}
               className="bg-white rounded-2xl overflow-hidden border border-sand-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-sand">
+              <div className="relative aspect-[16/10] overflow-hidden bg-sand">
                 <img
                   src={exp.coverImage}
                   alt={exp.title}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 {exp.badge && (
                   <span className="absolute top-3 left-3 bg-saffron text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">

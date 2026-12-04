@@ -44,7 +44,7 @@ export const EventCard: React.FC<{ event: TravelEvent }> = ({ event }) => {
     <div className="bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between group motion-gpu">
       <div>
         {/* Event Image Banner with Skeleton Placeholder */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#F5F5F3]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-[#F5F5F3]">
           <div
             className={`absolute inset-0 bg-[#EAEAE8] transition-opacity duration-500 pointer-events-none ${
               imgLoaded ? 'opacity-0' : 'opacity-100'
@@ -54,11 +54,11 @@ export const EventCard: React.FC<{ event: TravelEvent }> = ({ event }) => {
             src={event.coverImage}
             alt={event.imageAltText || title}
             width="600"
-            height="450"
+            height="375"
             loading="lazy"
             decoding="async"
             onLoad={() => setImgLoaded(true)}
-            className={`w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
+            className={`w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
               imgLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           />

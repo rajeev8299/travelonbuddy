@@ -21,11 +21,11 @@ export const AboutPage: React.FC = () => {
 
       {/* Grid: Imagery and Mission */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <div className="rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[4/3] sm:aspect-[16/11] bg-sand">
+        <div className="rounded-3xl overflow-hidden shadow-xl border-4 border-white">
           <img
             src={IMAGES.subahEBanaras}
             alt="Varanasi heritage lifestyle and culture"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-auto object-cover"
           />
         </div>
 

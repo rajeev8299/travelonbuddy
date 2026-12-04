@@ -73,21 +73,21 @@ export const DestinationDetailPage: React.FC = () => {
       </div>
 
       {/* Visual Image Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-3xl overflow-hidden">
-        <div className="lg:col-span-2 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[clamp(420px,38vw,620px)] overflow-hidden bg-sand">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-3xl overflow-hidden max-h-[500px]">
+        <div className="lg:col-span-2 h-[320px] lg:h-[500px] overflow-hidden bg-sand">
           <img
             src={destination.coverImage}
             alt={destination.name}
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover"
           />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-1 gap-4 lg:h-[clamp(420px,38vw,620px)]">
+        <div className="grid grid-cols-2 lg:grid-cols-1 gap-4 h-full">
           {destination.gallery.slice(1, 3).map((img, idx) => (
-            <div key={idx} className="aspect-[4/3] lg:aspect-auto lg:h-full min-h-[160px] overflow-hidden bg-sand rounded-xl lg:rounded-none">
+            <div key={idx} className="h-[150px] lg:h-[242px] overflow-hidden bg-sand rounded-xl lg:rounded-none">
               <img
                 src={img}
                 alt={`${destination.name} gallery ${idx + 1}`}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover"
               />
             </div>
           ))}
