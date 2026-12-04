@@ -256,7 +256,7 @@ export const BookingSystemPage: React.FC = () => {
       )}
 
       {/* Main Booking Card Container */}
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-[#E8E8E6] shadow-sm">
+      <div className="w-full max-w-5xl mx-auto min-w-0 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 border border-[#E8E8E6] shadow-sm">
         
         {/* ================= STEP 1: PLAN YOUR TRIP ================= */}
         {step === 1 && (

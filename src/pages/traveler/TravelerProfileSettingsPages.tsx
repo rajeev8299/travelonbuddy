@@ -355,8 +355,8 @@ export const TravelerProfileSettingsPages: React.FC<{
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden">
-          <table className="w-full text-left text-xs">
+        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden table-responsive-container">
+          <table className="w-full text-left text-xs min-w-[640px]">
             <thead className="bg-ivory border-b border-sand-border text-charcoal-muted uppercase text-[10px] font-bold">
               <tr>
                 <th className="p-4">Reference</th>

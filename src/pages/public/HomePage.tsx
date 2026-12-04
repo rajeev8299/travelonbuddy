@@ -178,7 +178,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Desktop: Horizontal Connected 4-Step Sequence | Mobile: Clean Vertical Sequence */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-6 relative">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 relative">
           {/* Step 1 */}
           <div className="group relative flex flex-col justify-between space-y-4 p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] motion-gpu">
             <div className="space-y-4">
@@ -608,28 +608,30 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 8. MINIMAL FINAL CTA — Apple Style Clean Full-Width Section */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto space-y-6">
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-          {language === 'HI' ? 'क्या आप बनारस घूमने को तैयार हैं?' : 'Ready to experience Banaras?'}
-        </h2>
-        <p className="text-base sm:text-lg text-[#6E6E73] font-light max-w-xl mx-auto leading-relaxed">
-          {language === 'HI'
-            ? 'आज ही अपने सत्यापित स्थानीय साथी को बुक करें और काशी की अविस्मरणीय यात्रा का आनंद लें।'
-            : 'Reserve your verified local companion today and embark on a mindful, unforgettable exploration.'}
-        </p>
-        <div className="pt-4 flex items-center justify-center gap-4">
-          <Link
-            to="/book"
-            className="px-8 py-3.5 rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[0_2px_8px_rgba(255,95,31,0.25)] hover:shadow-[0_6px_20px_rgba(255,95,31,0.35)] active:scale-95"
-          >
-            {t.common.bookBuddy}
-          </Link>
-          <Link
-            to="/contact"
-            className="px-6 py-3.5 rounded-full bg-[#F5F5F3] hover:bg-[#E8E8E6] text-[#1D1D1F] text-sm font-medium transition-all duration-200 active:scale-95"
-          >
-            {language === 'HI' ? 'कोई प्रश्न है?' : 'Have Questions?'}
-          </Link>
+      <section className="w-full py-20 sm:py-28 lg:py-32 layout-container text-center">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+            {language === 'HI' ? 'क्या आप बनारस घूमने को तैयार हैं?' : 'Ready to experience Banaras?'}
+          </h2>
+          <p className="text-base sm:text-lg text-[#6E6E73] font-light max-w-xl mx-auto leading-relaxed">
+            {language === 'HI'
+              ? 'आज ही अपने सत्यापित स्थानीय साथी को बुक करें और काशी की अविस्मरणीय यात्रा का आनंद लें।'
+              : 'Reserve your verified local companion today and embark on a mindful, unforgettable exploration.'}
+          </p>
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Link
+              to="/book"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[0_2px_8px_rgba(255,95,31,0.25)] hover:shadow-[0_6px_20px_rgba(255,95,31,0.35)] active:scale-95"
+            >
+              {t.common.bookBuddy}
+            </Link>
+            <Link
+              to="/contact"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#F5F5F3] hover:bg-[#E8E8E6] text-[#1D1D1F] text-sm font-medium transition-all duration-200 active:scale-95"
+            >
+              {language === 'HI' ? 'कोई प्रश्न है?' : 'Have Questions?'}
+            </Link>
+          </div>
         </div>
       </section>
     </div>

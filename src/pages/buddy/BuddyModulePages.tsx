@@ -141,8 +141,8 @@ export const BuddyModulePages: React.FC<{
         </div>
 
         {/* Documents Table */}
-        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden">
-          <table className="w-full text-left text-xs">
+        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden table-responsive-container">
+          <table className="w-full text-left text-xs min-w-[600px]">
             <thead className="bg-ivory border-b border-sand-border text-charcoal-muted uppercase text-[10px] font-bold">
               <tr>
                 <th className="p-4">Document Type</th>
@@ -320,8 +320,8 @@ export const BuddyModulePages: React.FC<{
         </div>
 
         {/* Ledger Table */}
-        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden">
-          <table className="w-full text-left text-xs">
+        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden table-responsive-container">
+          <table className="w-full text-left text-xs min-w-[600px]">
             <thead className="bg-ivory border-b border-sand-border text-charcoal-muted uppercase text-[10px] font-bold">
               <tr>
                 <th className="p-4">Tour Reference</th>
