@@ -12,12 +12,13 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-export const dbPath = path.join(dataDir, 'travel.db');
+export const dbPath = process.env.TRAVEL_DB_PATH || path.join(dataDir, 'travel.db');
 
 export const db = new DatabaseSync(dbPath);
 
-// Enable WAL mode & foreign keys for high-performance and data integrity
+// Enable WAL mode, busy timeout & foreign keys for atomic concurrency and data integrity
 db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA busy_timeout = 5000;');
 db.exec('PRAGMA foreign_keys = ON;');
 
 /**
@@ -154,6 +155,62 @@ export function initDatabase() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    -- 12. AUTH SECURITY SETTINGS (Configurable Admin Rate Limiting Policy)
+    CREATE TABLE IF NOT EXISTS auth_security_settings (
+      id TEXT PRIMARY KEY DEFAULT 'default',
+      enabled INTEGER NOT NULL DEFAULT 1,
+      max_failed_attempts INTEGER NOT NULL DEFAULT 5,
+      lockout_duration_minutes INTEGER NOT NULL DEFAULT 15,
+      window_minutes INTEGER NOT NULL DEFAULT 15,
+      registration_limit_per_hour INTEGER NOT NULL DEFAULT 5,
+      forgot_password_limit_per_hour INTEGER NOT NULL DEFAULT 3,
+      otp_gen_limit_per_10m INTEGER NOT NULL DEFAULT 3,
+      otp_verify_limit_per_10m INTEGER NOT NULL DEFAULT 5,
+      resend_verify_limit_per_15m INTEGER NOT NULL DEFAULT 3,
+      updated_by TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    INSERT OR IGNORE INTO auth_security_settings (id) VALUES ('default');
+
+    -- 13. AUTH RATE LIMITS (Persistent Atomic Counters & Lockouts)
+    CREATE TABLE IF NOT EXISTS auth_rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      scope TEXT NOT NULL,
+      identifier_masked TEXT NOT NULL,
+      ip_address TEXT,
+      attempt_count INTEGER NOT NULL DEFAULT 0,
+      window_start_ms INTEGER NOT NULL,
+      locked_until_ms INTEGER NOT NULL DEFAULT 0,
+      lock_reason TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 14. AUTH SECURITY LOGS (Tamper-resistant Security Audit Trail)
+    CREATE TABLE IF NOT EXISTS auth_security_logs (
+      id TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      event_type TEXT NOT NULL,
+      endpoint TEXT NOT NULL,
+      ip_address TEXT NOT NULL,
+      account_masked TEXT NOT NULL,
+      attempt_count INTEGER NOT NULL DEFAULT 0,
+      lockout_minutes INTEGER NOT NULL DEFAULT 0,
+      reason TEXT,
+      actor_id TEXT
+    );
+
+    -- 15. AUTH OTPS (Hashed One-Time Passcodes with Expiry)
+    CREATE TABLE IF NOT EXISTS auth_otps (
+      id TEXT PRIMARY KEY,
+      email_hash TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      purpose TEXT NOT NULL DEFAULT 'verify',
+      expires_at_ms INTEGER NOT NULL,
+      used INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     -- Indexes for high-performance lookup
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_buddies_status ON buddies(status);
@@ -161,6 +218,11 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_visitor_events_created ON visitor_events(created_at);
     CREATE INDEX IF NOT EXISTS idx_visitor_events_vid ON visitor_events(visitor_id);
     CREATE INDEX IF NOT EXISTS idx_visitor_events_path ON visitor_events(page_path);
+    CREATE INDEX IF NOT EXISTS idx_auth_rate_limits_scope ON auth_rate_limits(scope);
+    CREATE INDEX IF NOT EXISTS idx_auth_rate_limits_locked ON auth_rate_limits(locked_until_ms);
+    CREATE INDEX IF NOT EXISTS idx_auth_security_logs_created ON auth_security_logs(created_at);
+    CREATE INDEX IF NOT EXISTS idx_auth_security_logs_event ON auth_security_logs(event_type);
+    CREATE INDEX IF NOT EXISTS idx_auth_otps_email ON auth_otps(email_hash);
   `);
 
   // Seed default admin account if table is empty

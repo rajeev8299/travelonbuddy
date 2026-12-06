@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { db } from './db.js';
+import { getClientIp, maskEmail, logSecurityEvent } from './rateLimiter.js';
 
 // ⚠️  JWT_SECRET MUST be set via environment variable in production.
 // Generate a strong secret: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
@@ -82,8 +83,17 @@ export function requireAuth(req, res, next) {
  * and verifies against the live SQLite database that the user is still active and admin.
  */
 export function requireAdmin(req, res, next) {
+  const clientIp = getClientIp(req);
   if (!req.user || req.user.role !== 'admin') {
     console.warn(`[SECURITY] Admin access denied for user ${req.user?.id || 'unknown'} with role ${req.user?.role || 'none'} on ${req.method} ${req.originalUrl}`);
+    logSecurityEvent({
+      eventType: 'UNAUTHORIZED_ADMIN_ACCESS',
+      endpoint: req.originalUrl,
+      ipAddress: clientIp,
+      accountMasked: req.user?.email ? maskEmail(req.user.email) : '***',
+      reason: `Non-admin role (${req.user?.role || 'none'}) attempted admin endpoint`,
+      actorId: req.user?.id || null,
+    });
     return res.status(403).json({ success: false, error: 'Access denied: Administrator privileges required' });
   }
 
@@ -91,6 +101,14 @@ export function requireAdmin(req, res, next) {
     const dbUser = db.prepare('SELECT role, status FROM users WHERE id = ?').get(req.user.id);
     if (!dbUser || dbUser.role !== 'admin' || dbUser.status !== 'active') {
       console.warn(`[SECURITY] Revoked or non-admin DB record attempted admin access: ${req.user.id}`);
+      logSecurityEvent({
+        eventType: 'UNAUTHORIZED_ADMIN_ACCESS',
+        endpoint: req.originalUrl,
+        ipAddress: clientIp,
+        accountMasked: req.user?.email ? maskEmail(req.user.email) : '***',
+        reason: 'DB role/status verification failed for admin route',
+        actorId: req.user?.id || null,
+      });
       return res.status(403).json({ success: false, error: 'Access denied: Administrator privileges required' });
     }
   } catch (err) {

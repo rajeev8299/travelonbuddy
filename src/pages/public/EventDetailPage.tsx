@@ -75,9 +75,8 @@ export const EventDetailPage: React.FC = () => {
     return isJaipur ? loc.includes('jaipur') : !loc.includes('jaipur');
   });
 
-  const planVisitUrl = `/book?destination=${encodeURIComponent(event.city)}&date=${event.startDate}${
-    event.endDate ? `&endDate=${event.endDate}` : ''
-  }&eventName=${encodeURIComponent(event.titleEn)}`;
+  const planVisitUrl = `/book?destination=${encodeURIComponent(event.city)}&date=${event.startDate}${event.endDate ? `&endDate=${event.endDate}` : ''
+    }&eventName=${encodeURIComponent(event.titleEn)}`;
 
   return (
     <div className="layout-container py-12 space-y-12">
@@ -119,11 +118,10 @@ export const EventDetailPage: React.FC = () => {
               </span>
             ) : null}
             <span
-              className={`px-3 py-1 rounded-full text-xs font-bold ${
-                event.dateStatus === 'Confirmed'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-amber-100 text-amber-800'
-              }`}
+              className={`px-3 py-1 rounded-full text-xs font-bold ${event.dateStatus === 'Confirmed'
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-amber-100 text-amber-800'
+                }`}
             >
               {event.dateStatus === 'Confirmed' ? t.events.confirmed : t.events.tentative}
             </span>

@@ -5,11 +5,15 @@ import { initDatabase, dbPath } from './db.js';
 import { authRouter } from './routes/auth.js';
 import { buddiesRouter } from './routes/buddies.js';
 import { analyticsRouter } from './routes/analytics.js';
+import { securityRouter } from './routes/security.js';
 
 // Initialize SQLite database schema
 initDatabase();
 
 export const app = express();
+
+// Prevent IP spoofing via X-Forwarded-For unless explicitly behind a trusted reverse proxy
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
 
 // ─── ALLOWED ORIGINS ──────────────────────────────────────────────────────────
 // Only trust verified TravelOnBuddy front-end origins. '*' is never allowed.
@@ -107,9 +111,10 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/buddies', buddiesRouter);
 app.use('/api/analytics', analyticsRouter);
+app.use('/api/admin/security', securityRouter);
 
 // ─── 404 HANDLER ──────────────────────────────────────────────────────────────
-app.use('/api/*', (req, res) => {
+app.use('/api', (req, res) => {
   res.status(404).json({ success: false, error: 'API endpoint not found' });
 });
 

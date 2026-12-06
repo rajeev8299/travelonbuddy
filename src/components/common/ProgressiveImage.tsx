@@ -65,9 +65,8 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
     >
       {/* Subtle Skeleton Placeholder maintaining exact layout dimensions */}
       <div
-        className={`absolute inset-0 bg-[#EFEFEF] transition-opacity duration-500 ease-out pointer-events-none ${
-          isLoaded ? 'opacity-0' : 'opacity-100'
-        }`}
+        className={`absolute inset-0 bg-[#EFEFEF] transition-opacity duration-500 ease-out pointer-events-none ${isLoaded ? 'opacity-0' : 'opacity-100'
+          }`}
       />
 
       {shouldLoad && (
@@ -83,9 +82,8 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
             }
             setIsLoaded(true);
           }}
-          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          } ${className}`}
+          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${isLoaded ? 'opacity-100' : 'opacity-0'
+            } ${className}`}
           {...rest}
         />
       )}

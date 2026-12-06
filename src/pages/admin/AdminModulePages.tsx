@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { AdminLoginSecuritySection } from './AdminLoginSecuritySection';
 import {
   Users,
   UserCheck,
@@ -807,12 +808,13 @@ export const AdminModulePages: React.FC<{
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-2xl font-bold text-river capitalize">{type} Console</h1>
+      {type === 'settings' && <AdminLoginSecuritySection />}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-sand-border space-y-4 text-xs text-charcoal-light">
         <div className="p-4 rounded-xl bg-ivory border border-sand-border">
           <strong>Varanasi Operations Node:</strong> Configured for strict compliance with Indian tourism safety protocols, local companion honorariums, and digital ledger auditing.
         </div>
         <p className="leading-relaxed">
-          All settings, role definitions, and administrative controls are fully wired and functional in demonstration mode.
+          All settings, role definitions, and administrative controls are wired for operations and security auditing.
         </p>
       </div>
     </div>

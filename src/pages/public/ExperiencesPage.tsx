@@ -66,8 +66,8 @@ export const ExperiencesPage: React.FC = () => {
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${activeCategory === cat
-                ? 'bg-river text-ivory shadow-xs'
-                : 'bg-white text-charcoal border border-sand-border hover:bg-sand'
+              ? 'bg-river text-ivory shadow-xs'
+              : 'bg-white text-charcoal border border-sand-border hover:bg-sand'
               }`}
           >
             {language === 'HI' ? categoryMap[cat].hi : categoryMap[cat].en}

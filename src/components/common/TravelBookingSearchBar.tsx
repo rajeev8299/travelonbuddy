@@ -276,7 +276,7 @@ export const TravelBookingSearchBar: React.FC = () => {
             className="w-full lg:w-auto px-7 py-3.5 rounded-2xl lg:rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-[0_4px_14px_rgba(255,95,31,0.35)] hover:shadow-[0_6px_20px_rgba(255,95,31,0.45)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer btn-press whitespace-nowrap"
           >
             <Search className="w-4 h-4 stroke-[2.5]" />
-            <span>{language === 'HI' ? 'अपनी यात्रा खोजें' : 'Find Your Trip'}</span>
+            <span>{language === 'HI' ? 'अपनी यात्रा खोजें' : 'Find Your Buddy'}</span>
           </button>
         </div>
       </form>

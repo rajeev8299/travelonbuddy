@@ -17,9 +17,8 @@ export const DestinationCard: React.FC<{ destination: Destination }> = ({ destin
       >
         {/* Skeleton shimmer layer preventing layout shift */}
         <div
-          className={`absolute inset-0 bg-[#EAEAE8] transition-opacity duration-500 pointer-events-none ${
-            imageLoaded ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`absolute inset-0 bg-[#EAEAE8] transition-opacity duration-500 pointer-events-none ${imageLoaded ? 'opacity-0' : 'opacity-100'
+            }`}
         />
 
         <img
@@ -30,9 +29,8 @@ export const DestinationCard: React.FC<{ destination: Destination }> = ({ destin
           loading="lazy"
           decoding="async"
           onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-cover group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`w-full h-full object-cover group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${imageLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
         />
         {/* Subtle cinematic gradient strictly for text and badge contrast */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
