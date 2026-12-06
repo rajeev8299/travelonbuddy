@@ -321,8 +321,8 @@ export const translations: Record<Language, Translations> = {
     },
     hero: {
       eyebrow: 'Varanasi & Sacred India Companions',
-      headlinePart1: 'Travel Safely.',
-      headlinePart2: 'Explore Freely.',
+      headlinePart1: 'Travel Together.',
+      headlinePart2: 'Travel Safer.',
       subheadline: 'Every journey feels better with someone by your side. Discover trusted travel companions and explore the world with confidence.',
       findBuddyBtn: 'Find Your Travel Buddy',
       exploreBtn: 'Explore More',
