@@ -36,6 +36,15 @@ import {
 import { db } from '../services/databaseService';
 import { authService } from '../services/authService';
 import { isSupabaseConfigured } from '../services/supabase';
+import {
+  ManagedImageEntry,
+  ImageAuditEntry,
+  buildDefaultImageCatalog,
+  loadManagedImages,
+  persistManagedImagesLocally,
+  persistManagedImageUpdate,
+  appendImageAuditLog,
+} from '../services/imageManagementService';
 
 export interface AuthUser {
   id: string;
@@ -131,6 +140,18 @@ interface AppContextType {
   emailAuditLogs: BookingEmailAuditLog[];
   resendBookingConfirmationEmail: (bookingId: string) => Promise<{ success: boolean; message?: string }>;
 
+  // Centralized Website Image Management
+  managedImages: Record<string, ManagedImageEntry>;
+  getManagedImage: (id: string, fallbackUrl?: string) => ManagedImageEntry;
+  updateManagedImage: (
+    id: string,
+    updates: Partial<ManagedImageEntry>,
+    actionType: ImageAuditEntry['actionType'],
+    uploadDataUrl?: string
+  ) => Promise<ManagedImageEntry | null>;
+  restoreManagedImage: (id: string) => Promise<boolean>;
+  resetManagedImage: (id: string) => Promise<boolean>;
+
   // Toast / notification helper
   toastMessage: string | null;
   showToast: (msg: string) => void;
@@ -196,9 +217,78 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const t = translations[language];
 
   const [requests, setRequests] = useState<TravelRequest[]>(MOCK_REQUESTS_DATA);
-  const [buddies, setBuddies] = useState<TravelBuddy[]>(TRAVEL_BUDDIES_DATA);
-  const [destinations] = useState<Destination[]>(DESTINATIONS_DATA);
-  const [experiences] = useState<TravelExperience[]>(EXPERIENCES_DATA);
+  const [rawBuddies, setBuddies] = useState<TravelBuddy[]>(TRAVEL_BUDDIES_DATA);
+  const [rawDestinations] = useState<Destination[]>(DESTINATIONS_DATA);
+  const [rawExperiences] = useState<TravelExperience[]>(EXPERIENCES_DATA);
+  const [managedImages, setManagedImages] = useState<Record<string, ManagedImageEntry>>(() => {
+    const catalog = buildDefaultImageCatalog();
+    try {
+      const cached = localStorage.getItem('tob_managed_images_v1');
+      if (cached) {
+        const parsed = JSON.parse(cached) as Record<string, Partial<ManagedImageEntry>>;
+        for (const [id, patch] of Object.entries(parsed)) {
+          if (catalog[id]) {
+            catalog[id] = { ...catalog[id], ...patch };
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return catalog;
+  });
+
+  // Synchronize managed images from backend/Supabase & multi-tab BroadcastChannel
+  useEffect(() => {
+    loadManagedImages().then((loaded) => setManagedImages(loaded));
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'tob_managed_images_v1' && e.newValue) {
+        loadManagedImages().then((loaded) => setManagedImages(loaded));
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('tob_image_sync');
+      channel.onmessage = () => {
+        loadManagedImages().then((loaded) => setManagedImages(loaded));
+      };
+    }
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      if (channel) channel.close();
+    };
+  }, []);
+
+  const destinations = React.useMemo(
+    () =>
+      rawDestinations.map((d) => ({
+        ...d,
+        coverImage: managedImages[`destinations.${d.id}`]?.url || d.coverImage,
+      })),
+    [rawDestinations, managedImages]
+  );
+
+  const buddies = React.useMemo(
+    () =>
+      rawBuddies.map((b) => ({
+        ...b,
+        avatar: managedImages[`buddies.${b.id}`]?.url || b.avatar,
+      })),
+    [rawBuddies, managedImages]
+  );
+
+  const experiences = React.useMemo(
+    () =>
+      rawExperiences.map((e) => ({
+        ...e,
+        coverImage: managedImages[`experiences.${e.id}`]?.url || e.coverImage,
+      })),
+    [rawExperiences, managedImages]
+  );
 
   // Events state with localStorage persistence and automated lifecycle calculation
   const [events, setEvents] = useState<TravelEvent[]>(() => {
@@ -1086,6 +1176,123 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Profile updated successfully!');
   };
 
+  const getManagedImage = useCallback(
+    (id: string, fallbackUrl = ''): ManagedImageEntry => {
+      if (managedImages[id]) {
+        return managedImages[id];
+      }
+      return {
+        id,
+        name: id,
+        section: 'Other Website Sections',
+        url: fallbackUrl,
+        defaultUrl: fallbackUrl,
+        previousUrl: null,
+        sourceType: 'default',
+        altText: '',
+        title: '',
+        objectPosition: 'center center',
+        objectFit: 'cover',
+        brightness: 1.0,
+        overlayOpacity: 0.55,
+        isHero: id === 'hero.background',
+        usagePaths: [],
+        updatedBy: 'System Default',
+        updatedAt: new Date().toISOString(),
+      };
+    },
+    [managedImages]
+  );
+
+  const updateManagedImage = useCallback(
+    async (
+      id: string,
+      updates: Partial<ManagedImageEntry>,
+      actionType: ImageAuditEntry['actionType'],
+      uploadDataUrl?: string
+    ): Promise<ManagedImageEntry | null> => {
+      if (
+        currentUser?.role !== 'admin' ||
+        (currentUser.email.toLowerCase() !== 'admin@travelonbuddy.com' && currentUser.id !== 'user-admin-1')
+      ) {
+        return null;
+      }
+
+      const existing = managedImages[id];
+      if (!existing) return null;
+
+      const urlChanged = updates.url !== undefined && updates.url !== existing.url;
+      const merged: ManagedImageEntry = {
+        ...existing,
+        ...updates,
+        previousUrl: urlChanged ? existing.url : existing.previousUrl,
+      };
+
+      const persisted = await persistManagedImageUpdate(merged, actionType, currentUser.email, uploadDataUrl);
+      const next = { ...managedImages, [id]: persisted };
+      setManagedImages(next);
+      persistManagedImagesLocally(next);
+      return persisted;
+    },
+    [managedImages, currentUser]
+  );
+
+  const restoreManagedImage = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (currentUser?.role !== 'admin') return false;
+      const existing = managedImages[id];
+      if (!existing || !existing.previousUrl) return false;
+
+      const prevUrl = existing.previousUrl;
+      const nextEntry: ManagedImageEntry = {
+        ...existing,
+        url: prevUrl,
+        previousUrl: existing.url,
+        sourceType: prevUrl === existing.defaultUrl ? 'default' : prevUrl.startsWith('data:') || prevUrl.includes('/uploads/') ? 'upload' : 'external_url',
+        updatedBy: currentUser.email,
+        updatedAt: new Date().toISOString(),
+      };
+
+      const persisted = await persistManagedImageUpdate(nextEntry, 'RESTORE', currentUser.email);
+      const next = { ...managedImages, [id]: persisted };
+      setManagedImages(next);
+      persistManagedImagesLocally(next);
+      return true;
+    },
+    [managedImages, currentUser]
+  );
+
+  const resetManagedImage = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (currentUser?.role !== 'admin') return false;
+      const existing = managedImages[id];
+      if (!existing) return false;
+
+      const nextEntry: ManagedImageEntry = {
+        ...existing,
+        url: existing.defaultUrl,
+        previousUrl: existing.url,
+        sourceType: 'default',
+        updatedBy: currentUser.email,
+        updatedAt: new Date().toISOString(),
+      };
+
+      appendImageAuditLog({
+        adminId: currentUser.email,
+        imageId: id,
+        previousUrl: existing.url,
+        newUrl: existing.defaultUrl,
+        actionType: 'DELETE',
+      });
+
+      const next = { ...managedImages, [id]: nextEntry };
+      setManagedImages(next);
+      persistManagedImagesLocally(next);
+      return true;
+    },
+    [managedImages, currentUser]
+  );
+
   return (
     <AppContext.Provider
       value={{
@@ -1145,6 +1352,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateBuddyDocumentStatus,
         emailAuditLogs,
         resendBookingConfirmationEmail,
+        managedImages,
+        getManagedImage,
+        updateManagedImage,
+        restoreManagedImage,
+        resetManagedImage,
         toastMessage,
         showToast,
       }}

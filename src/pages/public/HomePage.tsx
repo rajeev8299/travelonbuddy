@@ -9,7 +9,8 @@ import { TESTIMONIALS_DATA } from '../../data/mockData';
 import { getAssetUrl } from '../../utils/assetHelper';
 
 export const HomePage: React.FC = () => {
-  const { destinations, buddies, experiences, t, language } = useApp();
+  const { destinations, buddies, experiences, t, language, getManagedImage } = useApp();
+  const heroBg = getManagedImage('hero.background', getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg'));
 
   // Curated Packages
   const packages = [
@@ -64,16 +65,26 @@ export const HomePage: React.FC = () => {
       {/* 1. HERO SECTION — Apple-inspired Full-Bleed Edge-to-Edge Landing Experience */}
       <section
         className="relative w-full pt-[6.5rem] sm:pt-[8rem] lg:pt-[9rem] pb-[7.5rem] sm:pb-[9.25rem] lg:pb-[10.25rem] flex flex-col justify-center text-center overflow-hidden animate-fade-in border-b border-[#E8E8E6]"
-        style={{
-          backgroundImage: `url("${getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')}")`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center 58%',
-          backgroundRepeat: 'no-repeat',
-        }}
       >
+        {/* Dynamic Managed Hero Background Image */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `url("${heroBg.url}")`,
+            backgroundSize: heroBg.objectFit === 'contain' ? 'contain' : 'cover',
+            backgroundPosition: heroBg.objectPosition || 'center 58%',
+            backgroundRepeat: 'no-repeat',
+            filter: `brightness(${heroBg.brightness ?? 1})`,
+          }}
+          aria-hidden="true"
+        />
+
         {/* Subtle Dark Scrim — Slightly dims photo while keeping river & ghats sharp and natural */}
         <div
-          className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/38 to-black/62 pointer-events-none"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `linear-gradient(to bottom, rgba(0,0,0,${Math.min(0.85, (heroBg.overlayOpacity ?? 0.55))}), rgba(0,0,0,${Math.max(0.1, (heroBg.overlayOpacity ?? 0.55) * 0.68)}), rgba(0,0,0,${Math.min(0.9, (heroBg.overlayOpacity ?? 0.55) + 0.08)}))`,
+          }}
           aria-hidden="true"
         />
 

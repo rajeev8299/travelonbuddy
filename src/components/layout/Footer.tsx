@@ -6,7 +6,8 @@ import { getAssetUrl } from '../../utils/assetHelper';
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const Footer: React.FC = () => {
-  const { t } = useApp();
+  const { t, getManagedImage } = useApp();
+  const footerLogo = getManagedImage('footer.logo', getAssetUrl('logo.png'));
 
   return (
     <footer className="w-full min-w-0 bg-[#FAFAF8] text-[#6E6E73] border-t border-[#E8E8E6] pt-12 sm:pt-16 pb-10 sm:pb-12">
@@ -15,7 +16,7 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="sm:col-span-2 space-y-3">
             <Link to="/" className="inline-flex items-center gap-2">
-              <img src={getAssetUrl('logo.png')} alt="TravelOnBuddy" className="h-7 w-auto object-contain" />
+              <img src={footerLogo.url} alt={footerLogo.altText || 'TravelOnBuddy'} className="h-7 w-auto object-contain" />
               <span className="font-sans text-base font-semibold text-[#1D1D1F] tracking-tight">
                 TravelOn<span className="text-[#FF5F1F]">Buddies</span>
               </span>
@@ -29,9 +30,9 @@ export const Footer: React.FC = () => {
           <div className="space-y-2.5">
             <h4 className="text-xs font-semibold text-[#1D1D1F] tracking-tight">{t.footer.exploreTitle}</h4>
             <ul className="space-y-2 text-xs">
-              <li><Link to="/destinations" className="hover:text-[#1D1D1F] transition">Famous Ghats</Link></li>
-              <li><Link to="/destinations/kashi-vishwanath-temple" className="hover:text-[#1D1D1F] transition">Ancient Temples</Link></li>
-              <li><Link to="/destinations/sarnath" className="hover:text-[#1D1D1F] transition">Sarnath Deer Park</Link></li>
+              <li><Link to="/destinations/varanasi" className="hover:text-[#1D1D1F] transition">Varanasi Guide</Link></li>
+              <li><Link to="/destinations/jaipur" className="hover:text-[#1D1D1F] transition">Jaipur Guide</Link></li>
+              <li><Link to="/travel-guides" className="hover:text-[#1D1D1F] transition">Travel Articles</Link></li>
               <li><Link to="/experiences" className="hover:text-[#1D1D1F] transition">{t.navbar.experiences}</Link></li>
             </ul>
           </div>

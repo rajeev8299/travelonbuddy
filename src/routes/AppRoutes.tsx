@@ -14,6 +14,8 @@ import { HomePage } from '../pages/public/HomePage';
 // Code-Split Below-the-Fold / Secondary Public Routes
 const DestinationsPage = lazy(() => import('../pages/public/DestinationsPage').then(m => ({ default: m.DestinationsPage })));
 const DestinationDetailPage = lazy(() => import('../pages/public/DestinationDetailPage').then(m => ({ default: m.DestinationDetailPage })));
+const CityDestinationPage = lazy(() => import('../pages/public/CityDestinationPage').then(m => ({ default: m.CityDestinationPage })));
+const TravelGuidesPage = lazy(() => import('../pages/public/TravelGuidesPage').then(m => ({ default: m.TravelGuidesPage })));
 const ExperiencesPage = lazy(() => import('../pages/public/ExperiencesPage').then(m => ({ default: m.ExperiencesPage })));
 const BuddiesPage = lazy(() => import('../pages/public/BuddiesPage').then(m => ({ default: m.BuddiesPage })));
 const BuddyDetailPage = lazy(() => import('../pages/public/BuddyDetailPage').then(m => ({ default: m.BuddyDetailPage })));
@@ -47,6 +49,8 @@ const AdminMatcherPage = lazy(() => import('../pages/admin/AdminMatcherPage').th
 const AdminEventsPage = lazy(() => import('../pages/admin/AdminEventsPage').then(m => ({ default: m.AdminEventsPage })));
 const AdminModulePages = lazy(() => import('../pages/admin/AdminModulePages').then(m => ({ default: m.AdminModulePages })));
 const AdminAnalyticsPage = lazy(() => import('../pages/admin/AdminAnalyticsPage').then(m => ({ default: m.AdminAnalyticsPage })));
+const AdminImageManagementPage = lazy(() => import('../pages/admin/AdminImageManagementPage').then(m => ({ default: m.AdminImageManagementPage })));
+const AdminSeoManagementPage = lazy(() => import('../pages/admin/AdminSeoManagementPage').then(m => ({ default: m.AdminSeoManagementPage })));
 
 // Minimal Skeleton Fallback fitting Apple/Ivory design
 const RouteLoadingFallback = () => (
@@ -108,7 +112,11 @@ export const AppRoutes: React.FC = () => {
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/destinations" element={<DestinationsPage />} />
+        <Route path="/destinations/varanasi" element={<CityDestinationPage city="Varanasi" />} />
+        <Route path="/destinations/jaipur" element={<CityDestinationPage city="Jaipur" />} />
         <Route path="/destinations/:id" element={<DestinationDetailPage />} />
+        <Route path="/travel-guides" element={<TravelGuidesPage />} />
+        <Route path="/travel-guides/:slug" element={<TravelGuidesPage />} />
         <Route path="/experiences" element={<ExperiencesPage />} />
         <Route path="/buddies" element={<BuddiesPage />} />
         <Route path="/buddies/:id" element={<BuddyDetailPage />} />
@@ -201,6 +209,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="notifications" element={<AdminModulePages type="notifications" />} />
         <Route path="email-templates" element={<AdminModulePages type="email-templates" />} />
         <Route path="cms" element={<AdminModulePages type="cms" />} />
+        <Route path="images" element={<AdminImageManagementPage />} />
+        <Route path="seo" element={<AdminSeoManagementPage />} />
         <Route path="analytics" element={<AdminAnalyticsPage />} />
         <Route path="reports" element={<AdminModulePages type="reports" />} />
         <Route path="roles" element={<AdminModulePages type="roles" />} />

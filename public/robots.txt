@@ -1,0 +1,24 @@
+# TravelOnBuddy robots.txt
+User-agent: *
+Allow: /
+Allow: /destinations
+Allow: /buddies
+Allow: /experiences
+Allow: /events
+Allow: /travel-guides
+Allow: /about
+Allow: /safety
+Allow: /contact
+Allow: /faqs
+Allow: /assets/
+Allow: /images/
+
+# Disallow private dashboards, auth portals, and internal APIs
+Disallow: /admin/
+Disallow: /traveler/
+Disallow: /buddy/
+Disallow: /login
+Disallow: /register
+Disallow: /api/
+
+Sitemap: https://travelonbuddy.com/sitemap.xml

@@ -211,6 +211,74 @@ export function initDatabase() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    -- 16. WEBSITE IMAGES (Centralized Image Management Mappings)
+    CREATE TABLE IF NOT EXISTS website_images (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      section TEXT NOT NULL,
+      url TEXT NOT NULL,
+      previous_url TEXT,
+      source_type TEXT NOT NULL CHECK(source_type IN ('default', 'upload', 'external_url')) DEFAULT 'default',
+      alt_text TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL DEFAULT '',
+      object_position TEXT NOT NULL DEFAULT 'center center',
+      object_fit TEXT NOT NULL CHECK(object_fit IN ('cover', 'contain')) DEFAULT 'cover',
+      brightness REAL NOT NULL DEFAULT 1.0,
+      overlay_opacity REAL NOT NULL DEFAULT 0.55,
+      is_hero INTEGER NOT NULL DEFAULT 0,
+      usage_paths TEXT NOT NULL DEFAULT '[]',
+      updated_by TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 17. IMAGE AUDIT LOGS (Tracks every Admin image modification)
+    CREATE TABLE IF NOT EXISTS image_audit_logs (
+      id TEXT PRIMARY KEY,
+      admin_id TEXT NOT NULL,
+      image_id TEXT NOT NULL,
+      previous_url TEXT,
+      new_url TEXT NOT NULL,
+      action_type TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 18. SEO PAGES (Centralized On-Page SEO Configuration)
+    CREATE TABLE IF NOT EXISTS seo_pages (
+      id TEXT PRIMARY KEY,
+      route_path TEXT NOT NULL UNIQUE,
+      slug TEXT NOT NULL,
+      page_type TEXT NOT NULL DEFAULT 'core',
+      title_en TEXT NOT NULL,
+      title_hi TEXT DEFAULT '',
+      description_en TEXT NOT NULL,
+      description_hi TEXT DEFAULT '',
+      focus_keyword TEXT DEFAULT '',
+      secondary_keywords TEXT DEFAULT '',
+      canonical_url TEXT NOT NULL,
+      og_title TEXT DEFAULT '',
+      og_description TEXT DEFAULT '',
+      og_image TEXT DEFAULT '',
+      image_alt TEXT DEFAULT '',
+      robots_directive TEXT NOT NULL DEFAULT 'index,follow',
+      schema_type TEXT NOT NULL DEFAULT 'WebPage',
+      updated_by TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 19. SEO SETTINGS (Search Console, GA4, GTM, Canonical Base)
+    CREATE TABLE IF NOT EXISTS seo_settings (
+      id TEXT PRIMARY KEY DEFAULT 'default',
+      site_url TEXT NOT NULL DEFAULT 'https://travelonbuddy.com',
+      ga4_measurement_id TEXT DEFAULT '',
+      gtm_id TEXT DEFAULT '',
+      gsc_verification_code TEXT DEFAULT '',
+      last_audit_at TEXT,
+      updated_by TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    INSERT OR IGNORE INTO seo_settings (id) VALUES ('default');
+
     -- Indexes for high-performance lookup
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_buddies_status ON buddies(status);
@@ -223,6 +291,8 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_auth_security_logs_created ON auth_security_logs(created_at);
     CREATE INDEX IF NOT EXISTS idx_auth_security_logs_event ON auth_security_logs(event_type);
     CREATE INDEX IF NOT EXISTS idx_auth_otps_email ON auth_otps(email_hash);
+    CREATE INDEX IF NOT EXISTS idx_website_images_section ON website_images(section);
+    CREATE INDEX IF NOT EXISTS idx_image_audit_logs_created ON image_audit_logs(created_at);
   `);
 
   // Seed default admin account if table is empty

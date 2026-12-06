@@ -3,10 +3,11 @@ import { BrowserRouter, useLocation, useNavigationType } from 'react-router-dom'
 import { AppProvider } from './context/AppContext'
 import { AppRoutes } from './routes/AppRoutes'
 import { useVisitorTracking } from './hooks/useVisitorTracking'
+import { SeoHead } from './components/seo/SeoHead'
 
 function VisitorRouteTracker() {
   useVisitorTracking()
-  return null
+  return <SeoHead />
 }
 
 function ScrollToTop() {

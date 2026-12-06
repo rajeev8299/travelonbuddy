@@ -6,6 +6,8 @@ import { authRouter } from './routes/auth.js';
 import { buddiesRouter } from './routes/buddies.js';
 import { analyticsRouter } from './routes/analytics.js';
 import { securityRouter } from './routes/security.js';
+import { imagesRouter, uploadsDir } from './routes/images.js';
+import { seoRouter } from './routes/seo.js';
 
 // Initialize SQLite database schema
 initDatabase();
@@ -80,6 +82,9 @@ app.use(
   })
 );
 
+// Route-specific body limit for image uploads (5MB image -> ~7MB base64)
+app.use('/api/images/admin/upload', express.json({ limit: '8mb' }));
+
 // Body size limits — prevents request body size DoS
 app.use(express.json({ limit: '64kb' }));
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
@@ -107,11 +112,23 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Serve uploaded images with safe caching & nosniff headers
+app.use('/uploads/images', express.static(uploadsDir, {
+  maxAge: '7d',
+  etag: true,
+  setHeaders: (res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  },
+}));
+
 // ─── API ROUTERS ──────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api/buddies', buddiesRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/admin/security', securityRouter);
+app.use('/api/images', imagesRouter);
+app.use('/api/seo', seoRouter);
 
 // ─── 404 HANDLER ──────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => {

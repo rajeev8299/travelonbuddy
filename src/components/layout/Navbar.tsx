@@ -5,7 +5,8 @@ import { useApp } from '../../context/AppContext';
 import { getAssetUrl } from '../../utils/assetHelper';
 
 export const Navbar: React.FC = () => {
-  const { language, setLanguage, t } = useApp();
+  const { language, setLanguage, t, getManagedImage } = useApp();
+  const brandLogo = getManagedImage('brand.logo', getAssetUrl('logo.png'));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -81,8 +82,8 @@ export const Navbar: React.FC = () => {
           className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5F1F]/50 rounded-lg p-0.5"
         >
           <img
-            src={getAssetUrl('logo.png')}
-            alt="TravelOnBuddy Logo"
+            src={brandLogo.url}
+            alt={brandLogo.altText || 'TravelOnBuddy Logo'}
             className="h-7 sm:h-8.5 w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105 shrink-0"
           />
           <span className="font-sans text-[14px] sm:text-base font-semibold tracking-tight text-[#1D1D1F] select-none truncate">

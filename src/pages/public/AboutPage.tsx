@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Users, CheckCircle2, Shield, HeartHandshake, ArrowRight } from 'lucide-react';
+import { Compass, CheckCircle2, Shield, HeartHandshake, ArrowRight } from 'lucide-react';
 import { IMAGES } from '../../assets/images';
+import { useApp } from '../../context/AppContext';
 
 export const AboutPage: React.FC = () => {
+  const { getManagedImage } = useApp();
+  const aboutImg = getManagedImage('about.feature', IMAGES.subahEBanaras);
   return (
     <div className="layout-container py-12 space-y-16">
       {/* Intro */}
@@ -23,9 +26,11 @@ export const AboutPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="rounded-3xl overflow-hidden shadow-xl border-4 border-white">
           <img
-            src={IMAGES.subahEBanaras}
-            alt="Varanasi heritage lifestyle and culture"
-            className="w-full h-auto object-cover"
+            src={aboutImg.url}
+            alt={aboutImg.altText || 'Varanasi heritage lifestyle and culture'}
+            title={aboutImg.title || undefined}
+            style={{ objectPosition: aboutImg.objectPosition, objectFit: aboutImg.objectFit }}
+            className="w-full h-auto"
           />
         </div>
 

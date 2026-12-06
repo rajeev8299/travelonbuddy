@@ -160,7 +160,99 @@ for (const match of references) {
 }
 
 // --------------------------------------------------
-// 5. Verify required deployment files
+// 5. Prerender Route-Level SEO HTML Snapshots
+// --------------------------------------------------
+const SEO_PRERENDER_ROUTES = [
+  {
+    route: 'destinations/varanasi',
+    title: 'Explore Varanasi with a Local Travel Buddy | TravelOnBuddy',
+    description: 'Discover Varanasi ghats, Kashi Vishwanath Dham, evening Ganga Aarti, Sarnath, and Banarasi street food with a verified local Varanasi Travel Buddy.',
+  },
+  {
+    route: 'destinations/jaipur',
+    title: 'Explore Jaipur with a Local Travel Buddy | TravelOnBuddy',
+    description: 'Explore Jaipur’s Hawa Mahal, Amber Fort, City Palace, Jantar Mantar, and Pink City bazaars with a verified local Jaipur Travel Buddy.',
+  },
+  {
+    route: 'destinations',
+    title: 'Varanasi & Jaipur Destinations Directory | TravelOnBuddy',
+    description: 'Browse curated heritage destinations, sacred ghats, historic forts, and cultural landmarks in Varanasi and Jaipur.',
+  },
+  {
+    route: 'buddies',
+    title: 'Find a Local Travel Buddy in Varanasi & Jaipur | TravelOnBuddy',
+    description: 'Browse verified local Travel Buddies in Varanasi and Jaipur by language, heritage expertise, and cultural walk specialties.',
+  },
+  {
+    route: 'experiences',
+    title: 'Curated Cultural Experiences in Varanasi & Jaipur | TravelOnBuddy',
+    description: 'Explore sunrise boat rides, heritage temple walks, Banarasi weaving workshops, and Pink City cultural immersions.',
+  },
+  {
+    route: 'events',
+    title: 'Festivals & Cultural Events in Varanasi & Jaipur | TravelOnBuddy',
+    description: 'Stay updated on Dev Deepawali, Ganga Mahotsav, Jaipur Literature Festival, and seasonal cultural events.',
+  },
+  {
+    route: 'travel-guides',
+    title: 'Varanasi & Jaipur Travel Guides & Local Tips | TravelOnBuddy',
+    description: 'Read original local travel guides for Varanasi and Jaipur covering ghats, Ganga Aarti, forts, street food, and shopping.',
+  },
+  {
+    route: 'travel-guides/varanasi',
+    title: 'Varanasi Travel Guides & Local Tips | TravelOnBuddy',
+    description: 'Original Varanasi travel guides covering ghats, Kashi Vishwanath Dham, Ganga Aarti, and traditional Banarasi food.',
+  },
+  {
+    route: 'travel-guides/jaipur',
+    title: 'Jaipur Travel Guides & Local Tips | TravelOnBuddy',
+    description: 'Original Jaipur travel guides covering Amber Fort, Hawa Mahal, City Palace, and Rajasthani food.',
+  },
+  {
+    route: 'about',
+    title: 'About TravelOnBuddy | Travel Together, Travel Safer.',
+    description: 'Learn how TravelOnBuddy pairs travelers with verified local companions in Varanasi and Jaipur for respectful, transparent, and safe exploration.',
+  },
+  {
+    route: 'safety',
+    title: 'Traveler Safety & Companion Verification Standards | TravelOnBuddy',
+    description: 'Learn about TravelOnBuddy’s multi-step companion verification and on-ground traveler safety protocols.',
+  },
+  {
+    route: 'contact',
+    title: 'Contact TravelOnBuddy | Travel Assistance',
+    description: 'Reach the TravelOnBuddy support and operations team for trip planning questions or companion enquiries.',
+  },
+  {
+    route: 'faqs',
+    title: 'Frequently Asked Questions | TravelOnBuddy',
+    description: 'Find answers on booking a Travel Buddy, companion verification, languages, and cancellation policies.',
+  },
+  {
+    route: 'book',
+    title: 'Book a Local Travel Buddy | TravelOnBuddy',
+    description: 'Reserve your verified Travel Buddy in Varanasi or Jaipur with custom dates, pickup point, and preferred language.',
+  },
+];
+
+for (const item of SEO_PRERENDER_ROUTES) {
+  const canonicalUrl = `https://travelonbuddy.com/${item.route}`;
+  const routeHtml = html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${item.title}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${item.description}$2`)
+    .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonicalUrl}$2`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/i, `$1${item.title}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${item.description}$2`)
+    .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${canonicalUrl}$2`);
+
+  const targetDir = path.join(distDir, item.route);
+  fs.mkdirSync(targetDir, { recursive: true });
+  fs.writeFileSync(path.join(targetDir, 'index.html'), routeHtml, 'utf8');
+}
+console.log(`SUCCESS: Prerendered ${SEO_PRERENDER_ROUTES.length} static SEO HTML route snapshots.`);
+
+// --------------------------------------------------
+// 6. Verify required deployment files
 // --------------------------------------------------
 
 const required = [
