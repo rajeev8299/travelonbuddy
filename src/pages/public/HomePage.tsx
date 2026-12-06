@@ -61,64 +61,65 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="bg-[#FAFAF8] text-[#1D1D1F] selection:bg-[#FF5F1F]/20 selection:text-[#EC5800]">
-      {/* 1. HERO SECTION — Apple-inspired Minimalist Landing Experience */}
-      <section className="relative pt-12 sm:pt-20 pb-16 sm:pb-24 layout-container-wide text-center overflow-hidden animate-fade-in">
-        {/* Apple Style Top Category Eyebrow */}
-        <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full bg-[#F5F5F3] text-[#6E6E73] text-xs font-medium tracking-wide animate-fade-up">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5F1F]" />
-          <span>{t.hero.eyebrow}</span>
-        </div>
+      {/* 1. HERO SECTION — Apple-inspired Full-Bleed Edge-to-Edge Landing Experience */}
+      <section
+        className="relative w-full pt-[6.5rem] sm:pt-[8rem] lg:pt-[9rem] pb-[7.5rem] sm:pb-[9.25rem] lg:pb-[10.25rem] flex flex-col justify-center text-center overflow-hidden animate-fade-in border-b border-[#E8E8E6]"
+        style={{
+          backgroundImage: `url("${getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center 58%',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        {/* Subtle Dark Scrim — Slightly dims photo while keeping river & ghats sharp and natural */}
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/38 to-black/62 pointer-events-none"
+          aria-hidden="true"
+        />
 
-        {/* Large, Bold, Elegant Apple-style Headline */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-sans font-extrabold tracking-tight text-[#1D1D1F] leading-[1.05] text-balance animate-fade-up delay-100">
-          {t.hero.headlinePart1} <br className="hidden sm:inline" />
-          <span className="text-[#1D1D1F]">{t.hero.headlinePart2}</span>
-        </h1>
+        <div className="relative z-10 layout-container-wide">
+          {/* Localized Dark Radial Gradient Behind Text Area for Crystal-Clear Readability */}
+          <div className="relative max-w-4xl mx-auto px-3 sm:px-6 py-3 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.42)_0%,rgba(0,0,0,0.18)_58%,transparent_82%)]">
+            {/* Apple Style Top Category Eyebrow */}
+            <div className="inline-flex items-center gap-2 mb-4 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/25 text-white/95 text-xs font-semibold tracking-wide shadow-sm animate-fade-up">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF5F1F]" />
+              <span>{t.hero.eyebrow}</span>
+            </div>
 
-        {/* Supporting Copy */}
-        <p className="mt-5 sm:mt-6 text-lg sm:text-xl md:text-2xl text-[#6E6E73] font-light max-w-2xl mx-auto leading-relaxed text-balance animate-fade-up delay-150">
-          {t.hero.subheadline}
-        </p>
+            {/* Large, Bold, Prominent White Headline */}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-sans font-extrabold tracking-tight text-white leading-[1.05] text-balance animate-fade-up delay-100 [text-shadow:0_2px_24px_rgba(0,0,0,0.65)]">
+              {t.hero.headlinePart1} <br className="hidden sm:inline" />
+              <span className="text-white">{t.hero.headlinePart2}</span>
+            </h1>
 
-        {/* Buttons: Consistent Apple-style Pill Pair */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 animate-fade-up delay-200">
-          <Link
-            to="/buddies"
-            className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[0_2px_8px_rgba(255,95,31,0.25)] hover:shadow-[0_6px_20px_rgba(255,95,31,0.35)] active:scale-95 flex items-center justify-center gap-1.5 btn-press"
-          >
-            <span>{t.hero.findBuddyBtn}</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/destinations"
-            className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#F5F5F3] hover:bg-[#E8E8E6] text-[#1D1D1F] text-sm font-medium transition-all duration-200 active:scale-95 btn-press"
-          >
-            {t.hero.exploreBtn}
-          </Link>
-        </div>
+            {/* Supporting Copy */}
+            <p className="mt-5 sm:mt-6 text-lg sm:text-xl md:text-2xl text-white/95 font-medium max-w-2xl mx-auto leading-relaxed text-balance animate-fade-up delay-150 [text-shadow:0_1px_14px_rgba(0,0,0,0.65)]">
+              {t.hero.subheadline}
+            </p>
+          </div>
 
-        {/* Travel Search & Booking Bar inside Hero Banner */}
-        <TravelBookingSearchBar />
+          {/* Buttons: Consistent Apple-style Pill Pair */}
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 animate-fade-up delay-200">
+            <Link
+              to="/buddies"
+              className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-sm font-semibold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[0_4px_16px_rgba(255,95,31,0.4)] hover:shadow-[0_6px_24px_rgba(255,95,31,0.5)] active:scale-95 flex items-center justify-center gap-1.5 btn-press"
+            >
+              <span>{t.hero.findBuddyBtn}</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/destinations"
+              className="w-full sm:w-auto px-7 py-3 rounded-full bg-white/95 hover:bg-white text-[#1D1D1F] text-sm font-semibold transition-all duration-200 active:scale-95 btn-press shadow-md"
+            >
+              {t.hero.exploreBtn}
+            </Link>
+          </div>
 
-        {/* Cinematic Travel Photograph with Refined Rounded Border Frame */}
-        <div className="mt-12 sm:mt-16 relative rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-[0_8px_40px_rgba(0,0,0,0.06)] aspect-[16/10] sm:aspect-[21/10] lg:aspect-[24/10] group animate-fade-up delay-300">
-          <picture className="w-full h-full block">
-            <source srcSet={getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')} type="image/jpeg" />
-            <img
-              src={getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg')}
-              alt="Companionship along Dashashwamedh Ghat & River Ganga in Varanasi, India"
-              fetchPriority="high"
-              loading="eager"
-              decoding="sync"
-              width="2000"
-              height="1500"
-              className="w-full h-full object-cover object-[center_55%] scale-100 group-hover:scale-[1.025] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 pointer-events-none" />
+          {/* Travel Search & Booking Bar inside Hero Banner */}
+          <TravelBookingSearchBar />
 
-          {/* Understated Editorial Caption Pill */}
-          <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[11px] sm:text-xs font-medium text-[#1D1D1F] shadow-sm transition-transform duration-300 group-hover:scale-[1.02]">
+          {/* Understated Editorial Location Pill */}
+          <div className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-medium text-white shadow-sm animate-fade-up delay-300">
             <MapPin className="w-3.5 h-3.5 text-[#FF5F1F]" />
             <span>Dashashwamedh Ghat, Varanasi</span>
           </div>
