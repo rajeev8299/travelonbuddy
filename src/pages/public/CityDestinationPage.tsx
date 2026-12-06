@@ -28,26 +28,26 @@ export const CityDestinationPage: React.FC<{ city: 'Varanasi' | 'Jaipur' }> = ({
     <div className="bg-[#FAFAF8] min-h-screen py-12 sm:py-16">
       <div className="layout-container space-y-16">
         {/* Hero / Header */}
-        <header className="max-w-4xl space-y-4">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF5F1F] block">
+        <header className="max-w-3xl mx-auto text-center space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
             {isVaranasi ? 'Varanasi, Uttar Pradesh, India' : 'Jaipur, Rajasthan, India'}
           </span>
-          <h1 className="text-3xl sm:text-5xl font-sans font-extrabold tracking-tight text-[#1D1D1F] leading-tight">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
             {isVaranasi
               ? language === 'HI'
-                ? 'स्थानीय ट्रैवल बडी के साथ वाराणसी घूमने का अनुभव'
-                : 'Explore Varanasi with a Verified Local Travel Buddy'
+                ? 'स्थानीय साथी के साथ वाराणसी को जानें।'
+                : 'Experience Varanasi With a Local.'
               : language === 'HI'
-              ? 'स्थानीय ट्रैवल बडी के साथ जयपुर घूमने का अनुभव'
-              : 'Explore Jaipur with a Verified Local Travel Buddy'}
+              ? 'स्थानीय साथी के साथ जयपुर को जानें।'
+              : 'Experience Jaipur With a Local.'}
           </h1>
-          <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
             {isVaranasi
-              ? 'Discover Varanasi’s sacred ghats, Kashi Vishwanath Dham, evening Ganga Aarti at Dashashwamedh Ghat, Sarnath heritage, Banarasi street food, and traditional silk weaving quarters alongside a trusted local companion.'
-              : 'Discover Jaipur’s royal Rajput architecture including Hawa Mahal, Amber Fort, City Palace, Jantar Mantar, authentic Rajasthani cuisine, and historic Pink City bazaars with a verified local Jaipur Travel Buddy.'}
+              ? 'Walk sacred ghats, witness evening Ganga Aarti, and explore hidden silk-weaving lanes beside a verified Varanasi companion.'
+              : 'Explore Hawa Mahal, Amber Fort, royal palaces, and historic Pink City bazaars alongside a verified Jaipur companion.'}
           </p>
 
-          <div className="pt-2 flex flex-wrap gap-3">
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
               to={`/book?city=${city}`}
               className="px-6 py-3 rounded-full bg-[#FF5F1F] hover:bg-[#EC5800] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition"

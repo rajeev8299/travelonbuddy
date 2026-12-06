@@ -10,15 +10,15 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="layout-container py-12 space-y-16">
       {/* Intro */}
-      <div className="max-w-3xl space-y-4">
-        <span className="text-xs font-bold uppercase tracking-widest text-saffron">
+      <div className="max-w-3xl mx-auto text-center space-y-4">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
           Our Story & Philosophy
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-river leading-tight">
-          Redefining How The World Experiences Varanasi
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
+          Travel Deeper. Feel at Home.
         </h1>
-        <p className="text-base text-charcoal-light leading-relaxed">
-          TravelOnBuddy was born out of a simple observation: tourists in Varanasi often leave with pictures of ghats, but without understanding the profound poetry, philosophy, and everyday warmth of Kashi.
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
+          TravelOnBuddy connects thoughtful travelers with verified locals in Varanasi and Jaipur—replacing rushed group tours with genuine human connection.
         </p>
       </div>
 
@@ -35,8 +35,8 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-river">
-            A Companion, Not Just A Commercial Guide
+          <h2 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+            A Local Friend, Not a Scripted Tour.
           </h2>
           <p className="text-xs sm:text-sm text-charcoal-light leading-relaxed">
             Conventional tours bundle visitors into large herds, rush them through scripted lectures, and shepherd them into commission-paying gift shops. We created a fundamentally different human model: pairing travelers with educated, cultured local residents who walk with you as a trusted local friend.

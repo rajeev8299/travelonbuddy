@@ -5,15 +5,15 @@ import { Link } from 'react-router-dom';
 export const SafetyPage: React.FC = () => {
   return (
     <div className="layout-container py-12 sm:py-16 space-y-12">
-      <div className="space-y-3 max-w-2xl">
+      <div className="space-y-3 max-w-2xl mx-auto text-center">
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
-          Varanasi Security & Standard of Care
+          Trust & Verification
         </span>
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-          Safety & Trust Architecture.
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
+          Designed Around Your Safety.
         </h1>
         <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-          Your peace of mind in Varanasi is our non-negotiable priority. Discover the verification layers and conduct standards that protect every TravelOnBuddy journey.
+          Every companion is personally vetted, identity-verified, and held to clear conduct standards for complete peace of mind.
         </p>
       </div>
 

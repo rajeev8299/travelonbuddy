@@ -25,13 +25,13 @@ export const FAQsPage: React.FC = () => {
         {/* Editorial Apple-style Header */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
-            Questions & Answers
+            Support & Clarity
           </span>
           <h1 className="text-3xl sm:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
             Frequently Asked Questions.
           </h1>
           <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-            Everything you need to know about our companion discovery, verified safety standards, transparent pricing, and effortless booking.
+            Clear answers on companion verification, safety standards, pricing, and bookings.
           </p>
         </div>
 

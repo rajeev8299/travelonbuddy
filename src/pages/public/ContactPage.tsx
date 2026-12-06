@@ -44,15 +44,15 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="layout-container py-12 space-y-12">
       {/* Header */}
-      <div className="space-y-3 max-w-2xl">
-        <span className="text-xs font-bold uppercase tracking-widest text-saffron">
-          Varanasi Helpdesk & Operations
+      <div className="space-y-3 max-w-2xl mx-auto text-center">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
+          Support & Operations
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-river">
-          Connect With Us
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
+          We’re Here to Help.
         </h1>
-        <p className="text-sm text-charcoal-light leading-relaxed">
-          Have special travel requirements, elderly assistance questions, or want to partner with TravelOnBuddy in Kashi? Our Varanasi on-ground team is here for you.
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
+          Have custom itinerary requests, accessibility questions, or partnership inquiries? Reach out to our local team anytime.
         </p>
       </div>
 

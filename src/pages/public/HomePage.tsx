@@ -278,25 +278,25 @@ export const HomePage: React.FC = () => {
       {/* 3. EXPLORE SOMEWHERE BEAUTIFUL — Editorial Travel Magazine Grid */}
       <section className="py-20 sm:py-28 bg-white border-y border-[#E8E8E6]">
         <div className="layout-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
-            <div className="max-w-2xl space-y-3">
-              <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
-                {t.destinations.eyebrow}
-              </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-                {t.destinations.title}
-              </h2>
-              <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-                {t.destinations.subtitle}
-              </p>
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-3">
+            <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
+              {t.destinations.eyebrow}
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+              {t.destinations.title}
+            </h2>
+            <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
+              {t.destinations.subtitle}
+            </p>
+            <div className="pt-2">
+              <Link
+                to="/destinations"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#FF5F1F] hover:text-[#EC5800] transition-colors group"
+              >
+                <span>{t.destinations.viewAll}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
-            <Link
-              to="/destinations"
-              className="inline-flex items-center gap-1 text-sm font-medium text-[#FF5F1F] hover:text-[#EC5800] transition-colors self-start md:self-auto group"
-            >
-              <span>{t.destinations.viewAll}</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -623,12 +623,12 @@ export const HomePage: React.FC = () => {
       <section className="w-full py-20 sm:py-28 lg:py-32 layout-container text-center">
         <div className="max-w-4xl mx-auto space-y-6">
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-            {language === 'HI' ? 'क्या आप बनारस घूमने को तैयार हैं?' : 'Ready to experience Banaras?'}
+            {language === 'HI' ? 'क्या आप अपनी यात्रा के लिए तैयार हैं?' : 'Ready to explore with a local?'}
           </h2>
           <p className="text-base sm:text-lg text-[#6E6E73] font-light max-w-xl mx-auto leading-relaxed">
             {language === 'HI'
-              ? 'आज ही अपने सत्यापित स्थानीय साथी को बुक करें और काशी की अविस्मरणीय यात्रा का आनंद लें।'
-              : 'Reserve your verified local companion today and embark on a mindful, unforgettable exploration.'}
+              ? 'आज ही अपने सत्यापित स्थानीय साथी को बुक करें और वाराणसी व जयपुर की यादगार यात्रा शुरू करें।'
+              : 'Reserve a verified local companion in Varanasi or Jaipur for a thoughtful, unhurried journey.'}
           </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link

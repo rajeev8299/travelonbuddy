@@ -54,14 +54,14 @@ export const DestinationsPage: React.FC = () => {
   return (
     <div className="layout-container py-12 sm:py-16 space-y-12">
       {/* Page Header — Editorial Travel Magazine Style */}
-      <div className="space-y-3 max-w-3xl">
+      <div className="space-y-3 max-w-3xl mx-auto text-center">
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
           {t.destinations.eyebrow}
         </span>
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
           {t.destinations.title}
         </h1>
-        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
           {t.destinations.subtitle}
         </p>
       </div>

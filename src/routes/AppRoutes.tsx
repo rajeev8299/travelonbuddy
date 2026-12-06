@@ -19,6 +19,7 @@ const TravelGuidesPage = lazy(() => import('../pages/public/TravelGuidesPage').t
 const ExperiencesPage = lazy(() => import('../pages/public/ExperiencesPage').then(m => ({ default: m.ExperiencesPage })));
 const BuddiesPage = lazy(() => import('../pages/public/BuddiesPage').then(m => ({ default: m.BuddiesPage })));
 const BuddyDetailPage = lazy(() => import('../pages/public/BuddyDetailPage').then(m => ({ default: m.BuddyDetailPage })));
+const JoinBuddyPage = lazy(() => import('../pages/public/JoinBuddyPage').then(m => ({ default: m.JoinBuddyPage })));
 const BookingSystemPage = lazy(() => import('../pages/public/BookingSystemPage').then(m => ({ default: m.BookingSystemPage })));
 const EventsPage = lazy(() => import('../pages/public/EventsPage').then(m => ({ default: m.EventsPage })));
 const EventDetailPage = lazy(() => import('../pages/public/EventDetailPage').then(m => ({ default: m.EventDetailPage })));
@@ -67,7 +68,7 @@ const ProtectedRoleRoute: React.FC<{
   allowedRole: 'traveler' | 'buddy' | 'admin';
   children: React.ReactElement;
 }> = ({ allowedRole, children }) => {
-  const { currentUser } = useApp();
+  const { currentUser, buddies, buddyApplications } = useApp();
   const location = useLocation();
 
   if (!currentUser) {
@@ -86,6 +87,24 @@ const ProtectedRoleRoute: React.FC<{
     if (!isVerifiedAdmin) {
       console.warn('Unauthorized admin access attempt intercepted and blocked.');
       return <Navigate to="/" replace />;
+    }
+  }
+
+  if (allowedRole === 'buddy') {
+    const userEmail = currentUser.email.toLowerCase();
+    const matchingBuddy = buddies.find(
+      (b) => b.contactEmail?.toLowerCase() === userEmail || b.id === currentUser.id
+    );
+    const matchingApp = buddyApplications.find(
+      (a) => a.email.toLowerCase() === userEmail || a.userId === currentUser.id
+    );
+
+    if (
+      currentUser.role !== 'buddy' ||
+      (matchingBuddy && matchingBuddy.status !== 'Approved') ||
+      (!matchingBuddy && matchingApp && matchingApp.status !== 'Approved')
+    ) {
+      return <Navigate to="/join-buddy" replace />;
     }
   }
 
@@ -120,6 +139,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/experiences" element={<ExperiencesPage />} />
         <Route path="/buddies" element={<BuddiesPage />} />
         <Route path="/buddies/:id" element={<BuddyDetailPage />} />
+        <Route path="/join-buddy" element={<JoinBuddyPage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/book" element={<BookingSystemPage />} />

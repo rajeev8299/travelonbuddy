@@ -35,22 +35,22 @@ export const HomeEventsSection: React.FC<{ initialCity?: 'Varanasi' | 'Jaipur' |
     <section className="py-20 sm:py-28 bg-[#FAFAF8] border-b border-[#E8E8E6] relative overflow-hidden">
       <div className="layout-container space-y-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+        <div className="text-center max-w-2xl mx-auto space-y-5">
+          <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FF5F1F]/20 text-xs font-semibold text-[#FF5F1F]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t.events.eyebrow}</span>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
               {t.events.title}
             </h2>
             <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-              {t.events.subtitle} {t.events.description}
+              {t.events.subtitle}
             </p>
           </div>
 
           {/* Interactive City Selector Pills */}
-          <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-white border border-[#E8E8E6] shadow-2xs self-start md:self-auto shrink-0">
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white border border-[#E8E8E6] shadow-2xs">
             <button
               type="button"
               onClick={() => setSelectedCity('All')}

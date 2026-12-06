@@ -3,9 +3,11 @@ import React from 'react';
 export const LegalPages: React.FC<{ type: 'privacy' | 'terms' | 'cancellation' }> = ({ type }) => {
   if (type === 'privacy') {
     return (
-      <div className="layout-container py-12 space-y-6">
-        <h1 className="font-serif text-3xl font-bold text-river">Privacy Policy</h1>
-        <p className="text-xs text-charcoal-muted">Last updated: November 2026</p>
+      <div className="layout-container py-12 space-y-8">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-sans font-bold tracking-tight text-[#1D1D1F]">Privacy Policy</h1>
+          <p className="text-xs text-[#6E6E73]">Last updated: November 2026</p>
+        </div>
         <div className="bg-white p-8 rounded-3xl border border-sand-border space-y-4 text-xs text-charcoal-light leading-relaxed">
           <p>
             TravelOnBuddy is committed to protecting your privacy. We collect basic contact details (name, email, WhatsApp number) and travel preferences strictly to coordinate your local Varanasi companion booking.
@@ -25,9 +27,11 @@ export const LegalPages: React.FC<{ type: 'privacy' | 'terms' | 'cancellation' }
 
   if (type === 'terms') {
     return (
-      <div className="layout-container py-12 space-y-6">
-        <h1 className="font-serif text-3xl font-bold text-river">Terms & Conditions</h1>
-        <p className="text-xs text-charcoal-muted">Last updated: November 2026</p>
+      <div className="layout-container py-12 space-y-8">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-sans font-bold tracking-tight text-[#1D1D1F]">Terms & Conditions</h1>
+          <p className="text-xs text-[#6E6E73]">Last updated: November 2026</p>
+        </div>
         <div className="bg-white p-8 rounded-3xl border border-sand-border space-y-4 text-xs text-charcoal-light leading-relaxed">
           <p>
             Welcome to TravelOnBuddy. By submitting a travel companion request, you agree to these Terms and Conditions.
@@ -46,9 +50,11 @@ export const LegalPages: React.FC<{ type: 'privacy' | 'terms' | 'cancellation' }
   }
 
   return (
-    <div className="layout-container py-12 space-y-6">
-      <h1 className="font-serif text-3xl font-bold text-river">Cancellation & Refund Policy</h1>
-      <p className="text-xs text-charcoal-muted">Last updated: November 2026</p>
+    <div className="layout-container py-12 space-y-8">
+      <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <h1 className="text-3xl sm:text-4xl font-sans font-bold tracking-tight text-[#1D1D1F]">Cancellation & Refund Policy</h1>
+        <p className="text-xs text-[#6E6E73]">Last updated: November 2026</p>
+      </div>
       <div className="bg-white p-8 rounded-3xl border border-sand-border space-y-4 text-xs text-charcoal-light leading-relaxed">
         <p>
           We know travel schedules in holy cities can be unpredictable due to train delays, flights, or family circumstances.

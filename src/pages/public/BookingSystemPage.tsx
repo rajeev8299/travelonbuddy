@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const BookingSystemPage: React.FC = () => {
-  const { addRequest, buddies, currentUser, language } = useApp();
+  const { addRequest, buddies, currentUser, language, t } = useApp();
   const [searchParams] = useSearchParams();
 
   // URL query pre-fills
@@ -219,17 +219,15 @@ export const BookingSystemPage: React.FC = () => {
   return (
     <div className="layout-container py-12">
       {/* Title */}
-      <div className="text-center space-y-2 mb-10">
+      <div className="text-center space-y-3 mb-10 max-w-2xl mx-auto">
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
-          {language === 'HI' ? 'सत्यापित साथी बुकिंग' : 'Verified Travel Buddy Booking'}
+          {language === 'HI' ? 'सत्यापित साथी बुकिंग' : 'Companion Reservation'}
         </span>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-          {language === 'HI' ? 'अपनी यात्रा एवं साथी चुनें' : 'Book Your Verified Travel Buddy'}
+        <h1 className="text-3xl sm:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
+          {t.booking.title}
         </h1>
-        <p className="text-sm text-[#6E6E73] font-light max-w-lg mx-auto">
-          {language === 'HI'
-            ? 'अपनी यात्रा की तारीखें तय करें, अपनी पसंद के स्थानीय साथी चुनें और सुरक्षित रूप से अपनी बुकिंग करें।'
-            : 'Plan dates, select from verified local companions, customize your itinerary, and track your booking status.'}
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light max-w-xl mx-auto leading-relaxed">
+          {t.booking.subtitle}
         </p>
       </div>
 

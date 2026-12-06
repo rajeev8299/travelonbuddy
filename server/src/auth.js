@@ -118,3 +118,31 @@ export function requireAdmin(req, res, next) {
 
   next();
 }
+
+/**
+ * Authorization Middleware: Strictly ensures user is an APPROVED, active Buddy.
+ * Pending, Rejected, or Suspended applicants are blocked (403) even if they attempt Buddy APIs directly.
+ */
+export function requireApprovedBuddy(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ success: false, error: 'Authentication required' });
+  }
+  try {
+    const dbUser = db.prepare('SELECT id, email, role, status FROM users WHERE id = ?').get(req.user.id);
+    if (!dbUser || dbUser.status !== 'active' || (dbUser.role !== 'buddy' && dbUser.role !== 'admin')) {
+      return res.status(403).json({ success: false, error: 'Approved Buddy privileges required' });
+    }
+    if (dbUser.role === 'buddy') {
+      const buddyProfile = db
+        .prepare('SELECT status FROM buddies WHERE user_id = ? OR LOWER(email) = LOWER(?)')
+        .get(dbUser.id, dbUser.email);
+      if (!buddyProfile || buddyProfile.status !== 'Approved') {
+        return res.status(403).json({ success: false, error: 'Your Buddy profile is not currently approved or active' });
+      }
+    }
+    next();
+  } catch (err) {
+    console.error('[SECURITY] Buddy role check failed:', err.message);
+    return res.status(500).json({ success: false, error: 'Authorization check failed' });
+  }
+}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { BuddyCard } from '../../components/buddies/BuddyCard';
 import { Search, ShieldCheck, Languages, Award } from 'lucide-react';
@@ -13,6 +13,7 @@ export const BuddiesPage: React.FC = () => {
   const [selectedGender, setSelectedGender] = useState<string>('All');
 
   const filtered = buddies.filter((buddy) => {
+    if (buddy.status !== 'Approved') return false;
     // City filtering if city/destination is specified in URL query
     if (cityParam) {
       const isJaipur = cityParam.toLowerCase().includes('jaipur');
@@ -48,16 +49,24 @@ export const BuddiesPage: React.FC = () => {
   return (
     <div className="layout-container py-12 sm:py-16 space-y-12">
       {/* Page Header — Apple Inspired Typography */}
-      <div className="space-y-3 max-w-2xl">
+      <div className="space-y-3 max-w-2xl mx-auto text-center">
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
           {t.buddies.eyebrow}
         </span>
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
           {t.buddies.title}
         </h1>
         <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
           {t.buddies.subtitle}
         </p>
+        <div className="pt-2 flex justify-center">
+          <Link
+            to="/join-buddy"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold hover:bg-black transition shadow-sm"
+          >
+            Join as a Buddy →
+          </Link>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { AdminLoginSecuritySection } from './AdminLoginSecuritySection';
+import { AdminBuddyManagementSection } from './AdminBuddyManagementSection';
 import {
   Users,
   UserCheck,
@@ -82,9 +83,6 @@ export const AdminModulePages: React.FC<{
   const [pkgDesc, setPkgDesc] = useState('');
   const [isPkgModalOpen, setIsPkgModalOpen] = useState(false);
 
-  // Application Decision State
-  const [applicantStatus, setApplicantStatus] = useState<'Pending Interview' | 'Approved' | 'Changes Requested'>('Pending Interview');
-
   const handleAction = (msg: string) => {
     showToast(msg);
   };
@@ -117,134 +115,12 @@ export const AdminModulePages: React.FC<{
 
   /* 1. BUDDY MANAGEMENT */
   if (type === 'buddies') {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="font-serif text-2xl font-bold text-river">Buddy Management ({buddies.length})</h1>
-            <p className="text-xs text-charcoal-muted">All active, suspended, and approved companions in Varanasi & Jaipur.</p>
-          </div>
-          <button
-            onClick={() => handleAction('Opening Add Buddy registration invite modal')}
-            className="px-4 py-2 rounded-xl bg-saffron text-white text-xs font-bold hover:bg-saffron-light flex items-center gap-1.5 shadow"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add New Buddy</span>
-          </button>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-sand-border shadow-xs overflow-hidden table-responsive-container">
-          <table className="w-full text-left text-xs min-w-[620px]">
-            <thead className="bg-ivory border-b border-sand-border text-charcoal-muted uppercase text-[10px] font-bold">
-              <tr>
-                <th className="p-4">Companion</th>
-                <th className="p-4">Languages</th>
-                <th className="p-4">Native / City</th>
-                <th className="p-4">Rating & Trips</th>
-                <th className="p-4">Verification</th>
-                <th className="p-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sand-border/60">
-              {buddies.map((b) => (
-                <tr key={b.id} className="hover:bg-sand/20">
-                  <td className="p-4">
-                    <div className="flex items-center gap-3">
-                      <img src={b.avatar} alt={b.name} className="w-9 h-9 rounded-xl object-cover" />
-                      <div>
-                        <span className="font-bold text-river block">{b.name}</span>
-                        <span className="text-[10px] text-charcoal-muted">{b.title}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="p-4 text-charcoal-light">{b.languages.join(', ')}</td>
-                  <td className="p-4 text-charcoal-muted">{b.nativeOf}</td>
-                  <td className="p-4 font-bold text-river">
-                    {b.ratingDemo}★ <span className="font-normal text-charcoal-muted">({b.totalTripsDemo})</span>
-                  </td>
-                  <td className="p-4">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-saffron-muted text-saffron-light border border-saffron/30">
-                      {b.status}
-                    </span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <button
-                      onClick={() => updateBuddyStatus(b.id, b.status === 'Approved' ? 'Suspended' : 'Approved')}
-                      className={`text-xs font-semibold mr-2 ${
-                        b.status === 'Approved' ? 'text-amber-800 hover:text-red-600' : 'text-emerald-700 hover:text-emerald-900'
-                      }`}
-                    >
-                      {b.status === 'Approved' ? 'Suspend' : 'Reactivate'}
-                    </button>
-                    <button
-                      onClick={() => handleAction(`Viewing ${b.name}'s verified documentation ledger`)}
-                      className="text-xs font-semibold text-river hover:text-saffron"
-                    >
-                      Audit
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
+    return <AdminBuddyManagementSection initialTab="all" />;
   }
 
   /* 2. BUDDY APPLICATIONS */
   if (type === 'applications') {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="font-serif text-2xl font-bold text-river">Buddy Applications & Vetting Workflow</h1>
-          <p className="text-xs text-charcoal-muted">Review credentials, university records, and schedule in-person orientation.</p>
-        </div>
-
-        <div className="space-y-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-sand-border space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-border pb-3">
-              <div>
-                <span className="text-[10px] font-mono text-saffron uppercase font-bold">APP-2026-901 • Varanasi Node</span>
-                <h3 className="font-serif text-lg font-bold text-river mt-0.5">Manavendra Nath Pandey</h3>
-                <span className="text-xs text-charcoal-muted">MA Sanskrit Epigraphy, Banaras Hindu University (BHU)</span>
-              </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-auto ${
-                applicantStatus === 'Approved' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200'
-              }`}>
-                {applicantStatus}
-              </span>
-            </div>
-            <p className="text-xs text-charcoal-light leading-relaxed">
-              "Fluent in English, Hindi, and Sanskrit. Experienced with Vedic oral traditions, Kashi Vishwanath Dham iconography, and old city boat routes."
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
-              <span className="text-charcoal-muted">Aadhaar: Verified • Police Clearance: Submitted</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    setApplicantStatus('Changes Requested');
-                    handleAction('Requested address certificate verification.');
-                  }}
-                  className="px-3.5 py-1.5 rounded-xl border border-sand-border text-xs font-semibold text-charcoal hover:bg-sand"
-                >
-                  Request Docs
-                </button>
-                <button
-                  onClick={() => {
-                    setApplicantStatus('Approved');
-                    handleAction('Application Approved! Companion onboarded into Varanasi pool.');
-                  }}
-                  className="px-4 py-1.5 rounded-xl bg-saffron text-white text-xs font-bold hover:bg-saffron-light shadow"
-                >
-                  Approve & Onboard
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <AdminBuddyManagementSection initialTab="pending" />;
   }
 
   /* 3. CITY MANAGEMENT */

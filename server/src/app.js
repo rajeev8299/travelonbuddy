@@ -8,6 +8,7 @@ import { analyticsRouter } from './routes/analytics.js';
 import { securityRouter } from './routes/security.js';
 import { imagesRouter, uploadsDir } from './routes/images.js';
 import { seoRouter } from './routes/seo.js';
+import { buddyApplicationsRouter } from './routes/buddyApplications.js';
 
 // Initialize SQLite database schema
 initDatabase();
@@ -82,8 +83,9 @@ app.use(
   })
 );
 
-// Route-specific body limit for image uploads (5MB image -> ~7MB base64)
+// Route-specific body limit for image & identity document uploads
 app.use('/api/images/admin/upload', express.json({ limit: '8mb' }));
+app.use('/api/buddy-applications', express.json({ limit: '8mb' }));
 
 // Body size limits — prevents request body size DoS
 app.use(express.json({ limit: '64kb' }));
@@ -129,6 +131,7 @@ app.use('/api/analytics', analyticsRouter);
 app.use('/api/admin/security', securityRouter);
 app.use('/api/images', imagesRouter);
 app.use('/api/seo', seoRouter);
+app.use('/api/buddy-applications', buddyApplicationsRouter);
 
 // ─── 404 HANDLER ──────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => {

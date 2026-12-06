@@ -101,20 +101,20 @@ export const TravelGuidesPage: React.FC<{ filterCity?: 'Varanasi' | 'Jaipur' }> 
   return (
     <div className="bg-[#FAFAF8] min-h-screen py-12 sm:py-16">
       <div className="layout-container space-y-12">
-        <header className="max-w-3xl space-y-4">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF5F1F] block">
-            TravelOnBuddy Editorial Guides
+        <header className="max-w-3xl mx-auto text-center space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
+            Editorial Travel Guides
           </span>
-          <h1 className="text-3xl sm:text-5xl font-sans font-extrabold tracking-tight text-[#1D1D1F]">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
             {resolvedCityFilter
-              ? `${resolvedCityFilter} Travel Guides & Local Tips`
-              : 'Varanasi & Jaipur Travel Guides'}
+              ? `${resolvedCityFilter}, Insider Edition.`
+              : 'Stories & Guides for Curious Travelers.'}
           </h1>
-          <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
-            Original, practical guides written for travelers exploring Varanasi and Jaipur—covering sacred ghats, Ganga Aarti etiquette, Rajput forts, authentic street food, and local heritage markets.
+          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
+            Thoughtful, practical insights on Varanasi and Jaipur—from morning rituals and etiquette to local cuisine and heritage walks.
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
             <Link
               to="/travel-guides"
               className={`px-4 py-2 rounded-full text-xs font-semibold border transition ${

@@ -47,20 +47,20 @@ export const ExperiencesPage: React.FC = () => {
   return (
     <div className="layout-container py-12 space-y-12">
       {/* Header */}
-      <div className="space-y-3 max-w-2xl">
-        <span className="text-xs font-bold uppercase tracking-widest text-saffron">
+      <div className="space-y-3 max-w-2xl mx-auto text-center">
+        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
           {t.experiences.eyebrow}
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-river">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
           {t.experiences.title}
         </h1>
-        <p className="text-sm text-charcoal-light leading-relaxed">
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
           {t.experiences.subtitle}
         </p>
       </div>
 
       {/* Category Pills */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {categories.map((cat) => (
           <button
             key={cat}

@@ -91,22 +91,22 @@ export const EventsPage: React.FC = () => {
   return (
     <div className="layout-container py-12 sm:py-16 space-y-12">
       {/* Editorial Header & Active / Archive Toggle */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-3 max-w-3xl">
+      <div className="space-y-6 text-center max-w-3xl mx-auto">
+        <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FF5F1F]/20 text-xs font-semibold text-[#FF5F1F]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t.events.eyebrow}</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
             {viewTab === 'upcoming' ? t.events.title : (language === 'HI' ? 'पुराने उत्सवों का अभिलेखागार' : 'Past Events Archive')}
           </h1>
-          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-            {t.events.subtitle} {t.events.description}
+          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
+            {t.events.subtitle}
           </p>
         </div>
 
         {/* Upcoming vs Past Archive Pill Switch */}
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#F5F5F3] border border-[#E8E8E6] shadow-2xs self-start md:self-auto shrink-0">
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F5F5F3] border border-[#E8E8E6] shadow-2xs">
           <button
             type="button"
             onClick={() => setViewTab('upcoming')}

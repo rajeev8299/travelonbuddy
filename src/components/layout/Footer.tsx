@@ -42,6 +42,7 @@ export const Footer: React.FC = () => {
             <h4 className="text-xs font-semibold text-[#1D1D1F] tracking-tight">{t.footer.platformTitle}</h4>
             <ul className="space-y-2 text-xs">
               <li><Link to="/buddies" className="hover:text-[#1D1D1F] transition">{t.navbar.findBuddy}</Link></li>
+              <li><Link to="/join-buddy" className="hover:text-[#1D1D1F] transition">Join as a Buddy</Link></li>
               <li><Link to="/about" className="hover:text-[#1D1D1F] transition">{t.navbar.about}</Link></li>
               <li><Link to="/safety" className="hover:text-[#1D1D1F] transition">{t.footer.safetyTrust}</Link></li>
               <li><Link to="/contact" className="hover:text-[#1D1D1F] transition">{t.navbar.contact}</Link></li>

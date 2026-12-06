@@ -42,13 +42,20 @@ export function initDatabase() {
       id TEXT PRIMARY KEY,
       user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
       name TEXT NOT NULL,
+      email TEXT,
+      phone TEXT,
       title TEXT NOT NULL,
       city TEXT NOT NULL CHECK(city IN ('Varanasi', 'Jaipur')),
       bio TEXT,
+      avatar TEXT,
+      gender TEXT DEFAULT 'Male',
+      languages TEXT DEFAULT '["English","Hindi"]',
+      places_covered TEXT DEFAULT '[]',
+      availability TEXT DEFAULT 'Flexible',
       hourly_rate REAL DEFAULT 500,
       rating REAL DEFAULT 5.0,
       total_trips INTEGER DEFAULT 0,
-      status TEXT NOT NULL CHECK(status IN ('Approved', 'Under Review', 'Suspended')) DEFAULT 'Under Review',
+      status TEXT NOT NULL CHECK(status IN ('Approved', 'Under Review', 'Suspended', 'Rejected')) DEFAULT 'Under Review',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -67,14 +74,54 @@ export function initDatabase() {
     -- 4. BUDDY APPLICATIONS
     CREATE TABLE IF NOT EXISTS buddy_applications (
       id TEXT PRIMARY KEY,
+      user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
       applicant_name TEXT NOT NULL,
-      email TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
       phone TEXT NOT NULL,
-      city TEXT NOT NULL,
+      profile_photo_url TEXT,
+      city TEXT NOT NULL CHECK(city IN ('Varanasi', 'Jaipur')),
+      address TEXT NOT NULL DEFAULT '',
+      date_of_birth TEXT NOT NULL DEFAULT '',
+      gender TEXT NOT NULL DEFAULT 'Male',
+      languages TEXT NOT NULL DEFAULT '["English","Hindi"]',
+      intro TEXT NOT NULL DEFAULT '',
       experience_years INTEGER DEFAULT 1,
+      experience_summary TEXT NOT NULL DEFAULT '',
+      places_to_guide TEXT NOT NULL DEFAULT '[]',
+      availability TEXT NOT NULL DEFAULT 'Flexible',
+      expected_hourly_rate REAL DEFAULT 500,
       doc_type TEXT NOT NULL,
-      doc_number_masked TEXT NOT NULL,
-      status TEXT NOT NULL CHECK(status IN ('Pending', 'Approved', 'Rejected')) DEFAULT 'Pending',
+      doc_number_masked TEXT NOT NULL DEFAULT 'VERIFIED-UPLOAD',
+      doc_file_path TEXT,
+      status TEXT NOT NULL CHECK(status IN ('Pending', 'Under Review', 'Approved', 'Rejected', 'Suspended')) DEFAULT 'Pending',
+      rejection_reason TEXT,
+      reviewed_by TEXT,
+      reviewed_at TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 4B. BUDDY APPROVAL HISTORY
+    CREATE TABLE IF NOT EXISTS buddy_approval_history (
+      id TEXT PRIMARY KEY,
+      application_id TEXT REFERENCES buddy_applications(id) ON DELETE CASCADE,
+      buddy_id TEXT,
+      previous_status TEXT,
+      new_status TEXT NOT NULL,
+      reason TEXT,
+      actor_id TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 4C. USER NOTIFICATIONS
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      user_email TEXT,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'system',
+      read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 

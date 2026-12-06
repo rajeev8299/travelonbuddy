@@ -45,6 +45,14 @@ import {
   persistManagedImageUpdate,
   appendImageAuditLog,
 } from '../services/imageManagementService';
+import {
+  BuddyApplicationRecord,
+  BuddyApplicationStatusType,
+  loadBuddyApplicationsLocal,
+  saveBuddyApplicationsLocal,
+  submitBuddyApplicationToApi,
+  reviewBuddyApplicationInApi,
+} from '../services/buddyApplicationService';
 
 export interface AuthUser {
   id: string;
@@ -70,10 +78,21 @@ interface AppContextType {
   rescheduleBooking: (id: string, newStartDate: string, newEndDate?: string, newStartTime?: string) => void;
   cancelBooking: (id: string, reason: string) => void;
 
-  // Buddies
+  // Buddies & Buddy Applications
   buddies: TravelBuddy[];
   addBuddy: (buddy: TravelBuddy) => void;
+  updateBuddyDetails: (id: string, updates: Partial<TravelBuddy>) => void;
   updateBuddyStatus: (id: string, status: TravelBuddy['status']) => void;
+  deleteBuddyProfile: (id: string) => void;
+  buddyApplications: BuddyApplicationRecord[];
+  submitBuddyApplication: (
+    payload: Omit<BuddyApplicationRecord, 'id' | 'status' | 'createdAt' | 'updatedAt'>
+  ) => Promise<{ success: boolean; message?: string }>;
+  reviewBuddyApplication: (
+    appId: string,
+    status: BuddyApplicationStatusType,
+    rejectionReason?: string
+  ) => Promise<void>;
 
   // Destinations & Experiences
   destinations: Destination[];
@@ -867,9 +886,238 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Buddy profile for ${buddy.name} added!`);
   };
 
+  const updateBuddyDetails = (id: string, updates: Partial<TravelBuddy>) => {
+    setBuddies(prev => prev.map(b => (b.id === id ? { ...b, ...updates } : b)));
+    showToast('Buddy profile updated.');
+  };
+
   const updateBuddyStatus = (id: string, status: TravelBuddy['status']) => {
     setBuddies(prev => prev.map(b => (b.id === id ? { ...b, status } : b)));
+    if (status === 'Suspended' || status === 'Approved') {
+      const target = buddies.find(b => b.id === id);
+      if (target) {
+        setNotifications(prev => [
+          {
+            id: `notif-${Date.now()}`,
+            userId: target.id,
+            titleEn: status === 'Suspended' ? 'Buddy Account Suspended' : 'Buddy Account Activated',
+            titleHi: status === 'Suspended' ? 'बडी खाता निलंबित' : 'बडी खाता सक्रिय',
+            messageEn:
+              status === 'Suspended'
+                ? 'Your TravelOnBuddy companion profile has been temporarily suspended by Admin.'
+                : 'Your TravelOnBuddy companion profile is now Active & Approved.',
+            messageHi:
+              status === 'Suspended'
+                ? 'आपकी TravelOnBuddy प्रोफ़ाइल को व्यवस्थापक द्वारा अस्थायी रूप से निलंबित कर दिया गया है।'
+                : 'आपकी TravelOnBuddy प्रोफ़ाइल अब सक्रिय और स्वीकृत है।',
+            type: 'system',
+            read: false,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev,
+        ]);
+      }
+    }
     showToast(`Buddy status updated to ${status}`);
+  };
+
+  const deleteBuddyProfile = (id: string) => {
+    setBuddies(prev => prev.filter(b => b.id !== id));
+    showToast('Buddy profile deleted.');
+  };
+
+  const [buddyApplications, setBuddyApplications] = useState<BuddyApplicationRecord[]>(() =>
+    loadBuddyApplicationsLocal()
+  );
+
+  useEffect(() => {
+    saveBuddyApplicationsLocal(buddyApplications);
+  }, [buddyApplications]);
+
+  const submitBuddyApplication = async (
+    payload: Omit<BuddyApplicationRecord, 'id' | 'status' | 'createdAt' | 'updatedAt'>
+  ): Promise<{ success: boolean; message?: string }> => {
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    const existingActive = buddyApplications.find(
+      (app) =>
+        (app.userId === payload.userId || app.email.toLowerCase() === normalizedEmail) &&
+        (app.status === 'Pending' || app.status === 'Under Review' || app.status === 'Approved')
+    );
+
+    if (existingActive) {
+      return {
+        success: false,
+        message:
+          existingActive.status === 'Approved'
+            ? 'You are already an approved TravelOnBuddy companion.'
+            : 'You already have an active Buddy application under review.',
+      };
+    }
+
+    const apiSync = await submitBuddyApplicationToApi(payload);
+    if (apiSync.error) {
+      return { success: false, message: apiSync.error };
+    }
+
+    const now = new Date().toISOString();
+    const newApplication: BuddyApplicationRecord = {
+      ...payload,
+      id: `APP-${Date.now().toString().slice(-6)}`,
+      status: 'Pending',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    setBuddyApplications((prev) => [newApplication, ...prev]);
+
+    // Notify applicant & admin
+    setNotifications((prev) => [
+      {
+        id: `notif-user-${Date.now()}`,
+        userId: payload.userId,
+        titleEn: 'Buddy Application Submitted',
+        titleHi: 'बडी आवेदन जमा हो गया',
+        messageEn: `Your application for ${payload.city} has been received and is Pending Approval.`,
+        messageHi: `${payload.city} के लिए आपका आवेदन प्राप्त हो गया है और स्वीकृति की प्रतीक्षा में है।`,
+        type: 'system',
+        read: false,
+        createdAt: now,
+      },
+      {
+        id: `notif-admin-${Date.now() + 1}`,
+        userId: 'user-admin-1',
+        titleEn: 'New Buddy Application',
+        titleHi: 'नया बडी आवेदन',
+        messageEn: `${payload.fullName} applied to join as a Buddy in ${payload.city}.`,
+        messageHi: `${payload.fullName} ने ${payload.city} में बडी के रूप में आवेदन किया है।`,
+        type: 'system',
+        read: false,
+        createdAt: now,
+      },
+      ...prev,
+    ]);
+
+    showToast('Buddy application submitted for Admin approval.');
+    return { success: true };
+  };
+
+  const reviewBuddyApplication = async (
+    appId: string,
+    status: BuddyApplicationStatusType,
+    rejectionReason?: string
+  ) => {
+    const targetApp = buddyApplications.find((a) => a.id === appId);
+    if (!targetApp) return;
+
+    await reviewBuddyApplicationInApi(appId, status, rejectionReason);
+
+    const now = new Date().toISOString();
+    setBuddyApplications((prev) =>
+      prev.map((a) =>
+        a.id === appId
+          ? {
+              ...a,
+              status,
+              rejectionReason: status === 'Rejected' ? rejectionReason || a.rejectionReason : undefined,
+              reviewedBy: currentUser?.email || 'admin@travelonbuddy.com',
+              reviewedAt: now,
+              updatedAt: now,
+            }
+          : a
+      )
+    );
+
+    if (status === 'Approved') {
+      const slugId = `buddy-${targetApp.fullName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}-${appId.slice(-4).toLowerCase()}`;
+
+      setBuddies((prev) => {
+        const existingIndex = prev.findIndex(
+          (b) => b.contactEmail?.toLowerCase() === targetApp.email.toLowerCase()
+        );
+        const approvedProfile: TravelBuddy = {
+          id: existingIndex >= 0 ? prev[existingIndex].id : slugId,
+          name: targetApp.fullName,
+          title:
+            targetApp.placesToGuide.length > 0
+              ? `${targetApp.city} Specialist • ${targetApp.placesToGuide[0]}`
+              : `${targetApp.city} Local Travel Buddy`,
+          nativeOf: targetApp.city,
+          contactEmail: targetApp.email,
+          contactNumber: targetApp.phone,
+          avatar: targetApp.profilePhotoUrl,
+          ratingDemo: existingIndex >= 0 ? prev[existingIndex].ratingDemo : 4.8,
+          totalTripsDemo: existingIndex >= 0 ? prev[existingIndex].totalTripsDemo : 0,
+          languages: targetApp.languages,
+          expertise:
+            targetApp.placesToGuide.length > 0
+              ? targetApp.placesToGuide
+              : [`${targetApp.city} Local Companion`],
+          specialityGhats: targetApp.placesToGuide,
+          placesCovered: targetApp.placesToGuide,
+          experienceYears: targetApp.experienceYears,
+          hourlyRate: targetApp.expectedHourlyRate,
+          halfDayRate: Math.round(targetApp.expectedHourlyRate * 3.5),
+          fullDayRate: Math.round(targetApp.expectedHourlyRate * 6),
+          multiDayDailyRate: Math.round(targetApp.expectedHourlyRate * 5),
+          maxGroupSize: 5,
+          verifiedBadges: ['Verified Buddy', 'ID Checked'],
+          bio: targetApp.intro,
+          availabilityNote: targetApp.availability,
+          gender: targetApp.gender,
+          status: 'Approved',
+        };
+        if (existingIndex >= 0) {
+          return prev.map((b, idx) => (idx === existingIndex ? approvedProfile : b));
+        }
+        return [approvedProfile, ...prev];
+      });
+    } else if (status === 'Suspended' || status === 'Rejected') {
+      setBuddies((prev) =>
+        prev.map((b) =>
+          b.contactEmail?.toLowerCase() === targetApp.email.toLowerCase()
+            ? { ...b, status: status === 'Suspended' ? 'Suspended' : 'Rejected' }
+            : b
+        )
+      );
+    }
+
+    const notifTitle =
+      status === 'Approved'
+        ? 'Buddy Application Approved!'
+        : status === 'Rejected'
+        ? 'Buddy Application Update'
+        : status === 'Under Review'
+        ? 'Application Under Review'
+        : `Buddy Status: ${status}`;
+
+    const notifMessage =
+      status === 'Approved'
+        ? `Congratulations ${targetApp.fullName}! Your TravelOnBuddy application for ${targetApp.city} is now Approved.`
+        : status === 'Rejected'
+        ? `Your Buddy application was not approved.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`
+        : status === 'Under Review'
+        ? 'An administrator is currently reviewing your Buddy application and verification documents.'
+        : `Your Buddy application status was updated to ${status}.`;
+
+    setNotifications((prev) => [
+      {
+        id: `notif-rev-${Date.now()}`,
+        userId: targetApp.userId,
+        titleEn: notifTitle,
+        titleHi: notifTitle,
+        messageEn: notifMessage,
+        messageHi: notifMessage,
+        type: 'system',
+        read: false,
+        createdAt: now,
+      },
+      ...prev,
+    ]);
+
+    showToast(`Application marked as ${status}.`);
   };
 
   const addEnquiry = (enq: Omit<ContactEnquiry, 'id' | 'createdAt' | 'status'>) => {
@@ -1308,7 +1556,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         cancelBooking,
         buddies,
         addBuddy,
+        updateBuddyDetails,
         updateBuddyStatus,
+        deleteBuddyProfile,
+        buddyApplications,
+        submitBuddyApplication,
+        reviewBuddyApplication,
         destinations,
         experiences,
         events,
