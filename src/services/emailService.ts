@@ -477,7 +477,7 @@ export function hasConfirmationEmailBeenSent(bookingId: string): boolean {
 /**
  * Direct Dispatcher: Sends the booking confirmation email.
  * Includes support for:
- * 1. Server-side Gateway / Resend API / Custom SMTP if environment variables are provided (VITE_EMAIL_API_URL or VITE_RESEND_API_KEY).
+ * 1. Server-side Email Gateway endpoint if configured (VITE_EMAIL_API_URL). Never expose Resend/SMTP keys in VITE_* variables.
  * 2. High-reliability Browser Dispatcher with complete audit logging and delivery proof verification.
  */
 export async function sendBookingConfirmationEmail(

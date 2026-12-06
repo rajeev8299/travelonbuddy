@@ -49,7 +49,7 @@ export const Navbar: React.FC = () => {
     { label: t.navbar.findBuddy, path: '/buddies' },
     { label: t.navbar.experiences, path: '/experiences' },
     { label: t.navbar.events || 'Festivals & Events', path: '/events' },
-    { label: t.navbar.packages, path: '/#packages' },
+    { label: t.navbar.packages, path: '/packages' },
   ];
 
   const isActive = (path: string) => {

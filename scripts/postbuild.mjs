@@ -189,6 +189,11 @@ const SEO_PRERENDER_ROUTES = [
     description: 'Explore sunrise boat rides, heritage temple walks, Banarasi weaving workshops, and Pink City cultural immersions.',
   },
   {
+    route: 'packages',
+    title: 'Travel Packages in Varanasi & Jaipur | TravelOnBuddy',
+    description: 'Explore half-day, full-day, and customized travel buddy packages in Varanasi and Jaipur.',
+  },
+  {
     route: 'events',
     title: 'Festivals & Cultural Events in Varanasi & Jaipur | TravelOnBuddy',
     description: 'Stay updated on Dev Deepawali, Ganga Mahotsav, Jaipur Literature Festival, and seasonal cultural events.',

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { db } from '../db.js';
-import { requireAuth, requireAdmin } from '../auth.js';
+import { requireAuth, requireAdmin, requireApprovedBuddy } from '../auth.js';
 
 export const buddiesRouter = Router();
 
@@ -26,6 +26,141 @@ buddiesRouter.get('/', (req, res) => {
   } catch (err) {
     console.error('[BUDDIES] Query error:', err.message);
     return res.status(500).json({ success: false, error: 'Database query failed' });
+  }
+});
+
+/**
+ * Approved Buddy: Get own profile & services
+ * GET /api/buddies/me/profile
+ */
+buddiesRouter.get('/me/profile', requireAuth, requireApprovedBuddy, (req, res) => {
+  try {
+    const buddy = req.buddyProfile;
+    const services = db
+      .prepare('SELECT * FROM buddy_services WHERE buddy_id = ? ORDER BY created_at DESC')
+      .all(buddy.id);
+    return res.json({ success: true, data: buddy, services });
+  } catch (err) {
+    console.error('[BUDDIES] Self profile error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to load buddy profile' });
+  }
+});
+
+/**
+ * Approved Buddy: Update own profile, availability & hourly rate (cannot alter status or role)
+ * PUT /api/buddies/me/profile
+ */
+buddiesRouter.put('/me/profile', requireAuth, requireApprovedBuddy, (req, res) => {
+  const buddy = req.buddyProfile;
+  const { name, title, bio, languages, availability, hourlyRate } = req.body || {};
+
+  try {
+    const nextLangs = Array.isArray(languages)
+      ? JSON.stringify(languages.map((s) => String(s).trim()).filter(Boolean))
+      : buddy.languages;
+    const nextRate =
+      hourlyRate !== undefined
+        ? Math.max(100, Math.min(20000, Math.round(Number(hourlyRate) || buddy.hourly_rate)))
+        : buddy.hourly_rate;
+
+    db.prepare(`
+      UPDATE buddies SET
+        name = ?, title = ?, bio = ?, languages = ?, availability = ?, hourly_rate = ?
+      WHERE id = ?
+    `).run(
+      name !== undefined ? String(name).trim().slice(0, 100) : buddy.name,
+      title !== undefined ? String(title).trim().slice(0, 120) : buddy.title,
+      bio !== undefined ? String(bio).trim().slice(0, 1500) : buddy.bio,
+      nextLangs,
+      availability !== undefined ? String(availability).trim().slice(0, 200) : buddy.availability,
+      nextRate,
+      buddy.id
+    );
+
+    const updated = db.prepare('SELECT * FROM buddies WHERE id = ?').get(buddy.id);
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    console.error('[BUDDIES] Self update error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to update profile' });
+  }
+});
+
+/**
+ * Approved Buddy: List own services
+ * GET /api/buddies/me/services
+ */
+buddiesRouter.get('/me/services', requireAuth, requireApprovedBuddy, (req, res) => {
+  try {
+    const rows = db
+      .prepare('SELECT * FROM buddy_services WHERE buddy_id = ? ORDER BY created_at DESC')
+      .all(req.buddyProfile.id);
+    return res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('[BUDDIES] Services list error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to list services' });
+  }
+});
+
+/**
+ * Approved Buddy: Create a custom service
+ * POST /api/buddies/me/services
+ */
+buddiesRouter.post('/me/services', requireAuth, requireApprovedBuddy, (req, res) => {
+  const { name, city, description, duration, capacity, rate } = req.body || {};
+  if (!name || String(name).trim().length < 2) {
+    return res.status(400).json({ success: false, error: 'Service name is required' });
+  }
+
+  const safeCity = city === 'Varanasi' || city === 'Jaipur' ? city : req.buddyProfile.city;
+  const safeRate = Math.max(100, Math.min(50000, Math.round(Number(rate) || 1000)));
+  const safeCapacity = Math.max(1, Math.min(20, Math.round(Number(capacity) || 5)));
+  const serviceId = `srv-${crypto.randomUUID().slice(0, 8)}`;
+
+  try {
+    db.prepare(`
+      INSERT INTO buddy_services (id, buddy_id, name, city, description, duration, capacity, rate, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active')
+    `).run(
+      serviceId,
+      req.buddyProfile.id,
+      String(name).trim().slice(0, 120),
+      safeCity,
+      String(description || 'Curated local companion walkthrough.').trim().slice(0, 500),
+      String(duration || '3 Hours').trim().slice(0, 60),
+      safeCapacity,
+      safeRate
+    );
+
+    const created = db.prepare('SELECT * FROM buddy_services WHERE id = ?').get(serviceId);
+    return res.status(201).json({ success: true, data: created });
+  } catch (err) {
+    console.error('[BUDDIES] Service create error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to create service' });
+  }
+});
+
+/**
+ * Approved Buddy: Delete own service (IDOR protected)
+ * DELETE /api/buddies/me/services/:serviceId
+ */
+buddiesRouter.delete('/me/services/:serviceId', requireAuth, requireApprovedBuddy, (req, res) => {
+  const serviceId = String(req.params.serviceId || '').trim();
+  if (!serviceId || !/^[a-zA-Z0-9_-]+$/.test(serviceId)) {
+    return res.status(400).json({ success: false, error: 'Invalid service ID' });
+  }
+
+  try {
+    const result = db
+      .prepare('DELETE FROM buddy_services WHERE id = ? AND buddy_id = ?')
+      .run(serviceId, req.buddyProfile.id);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ success: false, error: 'Service not found or not owned by you' });
+    }
+    return res.json({ success: true, message: 'Service deleted' });
+  } catch (err) {
+    console.error('[BUDDIES] Service delete error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to delete service' });
   }
 });
 

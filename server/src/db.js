@@ -326,6 +326,117 @@ export function initDatabase() {
 
     INSERT OR IGNORE INTO seo_settings (id) VALUES ('default');
 
+    -- 20. TRAVEL PACKAGES
+    CREATE TABLE IF NOT EXISTS packages (
+      id TEXT PRIMARY KEY,
+      title_en TEXT NOT NULL,
+      title_hi TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL CHECK(city IN ('Varanasi', 'Jaipur')),
+      category TEXT NOT NULL CHECK(category IN ('Spiritual', 'Heritage', 'Food', 'Full Day', 'Custom')) DEFAULT 'Heritage',
+      duration TEXT NOT NULL,
+      description_en TEXT NOT NULL,
+      description_hi TEXT NOT NULL DEFAULT '',
+      price INTEGER NOT NULL DEFAULT 1500,
+      max_party_size INTEGER NOT NULL DEFAULT 5,
+      included_en TEXT NOT NULL DEFAULT '[]',
+      included_hi TEXT NOT NULL DEFAULT '[]',
+      cover_image TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK(status IN ('Published', 'Draft')) DEFAULT 'Published',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 21. BOOKINGS
+    CREATE TABLE IF NOT EXISTS bookings (
+      id TEXT PRIMARY KEY,
+      booking_ref TEXT NOT NULL UNIQUE,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      destination TEXT NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT,
+      start_time TEXT DEFAULT '08:00 AM',
+      is_multi_day INTEGER NOT NULL DEFAULT 0,
+      category TEXT NOT NULL DEFAULT 'HALF_DAY',
+      duration_text TEXT NOT NULL DEFAULT '',
+      traveler_count INTEGER NOT NULL DEFAULT 1,
+      traveler_name TEXT NOT NULL,
+      traveler_email TEXT NOT NULL,
+      traveler_phone TEXT NOT NULL DEFAULT '',
+      pickup_location TEXT NOT NULL DEFAULT '',
+      preferred_language TEXT NOT NULL DEFAULT 'English',
+      interests TEXT NOT NULL DEFAULT '[]',
+      selected_places TEXT NOT NULL DEFAULT '[]',
+      special_requests TEXT DEFAULT '',
+      package_id TEXT,
+      package_title TEXT DEFAULT '',
+      assigned_buddy_id TEXT REFERENCES buddies(id) ON DELETE SET NULL,
+      assigned_buddy_name TEXT DEFAULT '',
+      base_rate INTEGER NOT NULL DEFAULT 0,
+      service_fee INTEGER NOT NULL DEFAULT 0,
+      total_amount INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'Request Submitted',
+      payment_status TEXT NOT NULL DEFAULT 'Pending',
+      timeline TEXT NOT NULL DEFAULT '[]',
+      cancellation_reason TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 22. CONTACT ENQUIRIES
+    CREATE TABLE IF NOT EXISTS enquiries (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT DEFAULT '',
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      city TEXT DEFAULT 'Varanasi',
+      status TEXT NOT NULL CHECK(status IN ('New', 'In Progress', 'Resolved')) DEFAULT 'New',
+      admin_notes TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 23. SUPPORT TICKETS
+    CREATE TABLE IF NOT EXISTS support_tickets (
+      id TEXT PRIMARY KEY,
+      ticket_ref TEXT NOT NULL UNIQUE,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      user_name TEXT NOT NULL,
+      user_role TEXT NOT NULL DEFAULT 'traveler',
+      subject TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'General Query',
+      message TEXT NOT NULL,
+      priority TEXT NOT NULL DEFAULT 'Medium',
+      status TEXT NOT NULL CHECK(status IN ('Open', 'In Progress', 'Resolved', 'Closed')) DEFAULT 'Open',
+      responses TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 24. BUDDY SERVICES
+    CREATE TABLE IF NOT EXISTS buddy_services (
+      id TEXT PRIMARY KEY,
+      buddy_id TEXT NOT NULL REFERENCES buddies(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      city TEXT NOT NULL CHECK(city IN ('Varanasi', 'Jaipur')),
+      description TEXT NOT NULL DEFAULT '',
+      duration TEXT NOT NULL DEFAULT '3 Hours',
+      capacity INTEGER NOT NULL DEFAULT 5,
+      rate INTEGER NOT NULL DEFAULT 1000,
+      status TEXT NOT NULL CHECK(status IN ('Active', 'Pending', 'Inactive')) DEFAULT 'Active',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 25. REVOKED TOKENS (JWT Logout / Invalidation)
+    CREATE TABLE IF NOT EXISTS revoked_tokens (
+      jti TEXT PRIMARY KEY,
+      user_id TEXT,
+      expires_at_ms INTEGER NOT NULL,
+      revoked_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     -- Indexes for high-performance lookup
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_buddies_status ON buddies(status);
@@ -340,7 +451,91 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_auth_otps_email ON auth_otps(email_hash);
     CREATE INDEX IF NOT EXISTS idx_website_images_section ON website_images(section);
     CREATE INDEX IF NOT EXISTS idx_image_audit_logs_created ON image_audit_logs(created_at);
+    CREATE INDEX IF NOT EXISTS idx_packages_city_status ON packages(city, status);
+    CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings(user_id);
+    CREATE INDEX IF NOT EXISTS idx_bookings_buddy ON bookings(assigned_buddy_id);
+    CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
+    CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries(status);
+    CREATE INDEX IF NOT EXISTS idx_support_tickets_user_status ON support_tickets(user_id, status);
+    CREATE INDEX IF NOT EXISTS idx_buddy_services_buddy ON buddy_services(buddy_id, status);
+    CREATE INDEX IF NOT EXISTS idx_revoked_tokens_exp ON revoked_tokens(expires_at_ms);
   `);
+
+  // Seed default packages if table is empty (non-destructive)
+  const pkgCount = db.prepare('SELECT COUNT(*) as count FROM packages').get().count;
+  if (pkgCount === 0) {
+    const insertPkg = db.prepare(`
+      INSERT OR IGNORE INTO packages (
+        id, title_en, title_hi, city, category, duration,
+        description_en, description_hi, price, max_party_size,
+        included_en, included_hi, cover_image, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    insertPkg.run(
+      'pkg-varanasi-heritage',
+      'Kashi Heritage & Vedic Awakening',
+      'काशी हेरिटेज एवं वैदिक दर्शन',
+      'Varanasi',
+      'Spiritual',
+      'Full Day (8 Hours)',
+      'Dawn boat ride along 84 ghats, Kashi Vishwanath Corridor darshan, silk weaving alleyways, and grand evening Maha Aarti.',
+      'प्रातः 84 घाटों की नाव यात्रा, काशी विश्वनाथ धाम दर्शन, रेशम बुनकर गलियां और भव्य संध्या महाआरती।',
+      2499,
+      6,
+      JSON.stringify(['Private verified scholar companion', 'Subah-e-Banaras morning boat', 'Corridor guidance', 'Dashashwamedh Aarti seating']),
+      JSON.stringify(['सत्यापित विद्वान साथी', 'प्रातः नौका विहार', 'विश्वनाथ धाम दर्शन सहायता', 'दशाश्वमेध आरती दर्शन']),
+      'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+      'Published'
+    );
+    insertPkg.run(
+      'pkg-jaipur-royalty',
+      'Jaipur Royal Palaces & Pink City Heritage',
+      'जयपुर शाही महल एवं पिंक सिटी हेरिटेज',
+      'Jaipur',
+      'Heritage',
+      'Full Day (7 Hours)',
+      'Explore Amber Fort ramparts, City Palace royal courtyards, Hawa Mahal architecture, and local Johari bazaar jewelers.',
+      'आमेर किला, सिटी पैलेस, हवा महल और जोहरी बाजार की पारंपरिक विरासत का विस्तृत भ्रमण।',
+      2699,
+      5,
+      JSON.stringify(['Certified Jaipur heritage buddy', 'Amber Fort storytelling', 'Bazaar food tastings', 'Photography coordination']),
+      JSON.stringify(['प्रमाणित हेरिटेज बडी', 'आमेर किला इतिहास संवाद', 'बाजार खानपान अनुभव', 'फोटोग्राफी समन्वय']),
+      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80',
+      'Published'
+    );
+    insertPkg.run(
+      'pkg-varanasi-evening-aarti',
+      'Varanasi Ghats & Evening Ganga Aarti',
+      'वाराणसी घाट एवं संध्या गंगा आरती',
+      'Varanasi',
+      'Spiritual',
+      'Half Day (4 Hours)',
+      'Sunset walk from Assi to Dashashwamedh Ghat, old-city tea stops, and reserved viewing for the evening Ganga Aarti.',
+      'अस्सी से दशाश्वमेध घाट की संध्या सैर, बनारसी चाय और भव्य गंगा आरती दर्शन।',
+      1499,
+      5,
+      JSON.stringify(['Verified local companion', 'Guided ghat walk', 'Ganga Aarti viewing guidance']),
+      JSON.stringify(['सत्यापित स्थानीय साथी', 'घाटों की सैर', 'गंगा आरती दर्शन मार्गदर्शन']),
+      'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80',
+      'Published'
+    );
+    insertPkg.run(
+      'pkg-jaipur-pinkcity-custom',
+      'Pink City Food & Custom Walk',
+      'पिंक सिटी खान-पान एवं कस्टम वॉक',
+      'Jaipur',
+      'Custom',
+      'Half Day (4 Hours)',
+      'Flexible walking route through Johari and Bapu bazaars with iconic Jaipur kachori, lassi, and artisan stops.',
+      'जोहरी और बापू बाजार की सैर, जयपुर के प्रसिद्ध व्यंजनों और शिल्पकारों से मिलन।',
+      1599,
+      4,
+      JSON.stringify(['Custom itinerary planning', 'Verified Jaipur companion', 'Bazaar navigation & food stops']),
+      JSON.stringify(['कस्टम यात्रा योजना', 'सत्यापित जयपुर साथी', 'बाजार एवं खान-पान मार्गदर्शन']),
+      'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+      'Published'
+    );
+  }
 
   // Seed default admin account if table is empty
   const countStmt = db.prepare('SELECT COUNT(*) as count FROM users');

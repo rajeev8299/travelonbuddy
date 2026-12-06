@@ -17,6 +17,8 @@ const DestinationDetailPage = lazy(() => import('../pages/public/DestinationDeta
 const CityDestinationPage = lazy(() => import('../pages/public/CityDestinationPage').then(m => ({ default: m.CityDestinationPage })));
 const TravelGuidesPage = lazy(() => import('../pages/public/TravelGuidesPage').then(m => ({ default: m.TravelGuidesPage })));
 const ExperiencesPage = lazy(() => import('../pages/public/ExperiencesPage').then(m => ({ default: m.ExperiencesPage })));
+const PackagesPage = lazy(() => import('../pages/public/PackagesPage').then(m => ({ default: m.PackagesPage })));
+const PackageDetailPage = lazy(() => import('../pages/public/PackageDetailPage').then(m => ({ default: m.PackageDetailPage })));
 const BuddiesPage = lazy(() => import('../pages/public/BuddiesPage').then(m => ({ default: m.BuddiesPage })));
 const BuddyDetailPage = lazy(() => import('../pages/public/BuddyDetailPage').then(m => ({ default: m.BuddyDetailPage })));
 const JoinBuddyPage = lazy(() => import('../pages/public/JoinBuddyPage').then(m => ({ default: m.JoinBuddyPage })));
@@ -137,6 +139,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="/travel-guides" element={<TravelGuidesPage />} />
         <Route path="/travel-guides/:slug" element={<TravelGuidesPage />} />
         <Route path="/experiences" element={<ExperiencesPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/packages/:slug" element={<PackageDetailPage />} />
         <Route path="/buddies" element={<BuddiesPage />} />
         <Route path="/buddies/:id" element={<BuddyDetailPage />} />
         <Route path="/join-buddy" element={<JoinBuddyPage />} />

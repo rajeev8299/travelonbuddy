@@ -59,6 +59,7 @@ export const AdminModulePages: React.FC<{
     updateEnquiryStatus,
     packages,
     addPackage,
+    updatePackage,
     deletePackage,
     supportTickets,
     updateTicketStatus,
@@ -208,13 +209,25 @@ export const AdminModulePages: React.FC<{
               <p className="text-xs text-charcoal-light leading-relaxed">{pkg.descriptionEn}</p>
               <div className="pt-3 border-t border-sand-border flex items-center justify-between text-xs">
                 <span className="text-charcoal-muted">Max Capacity: <strong>{pkg.maxPartySize} Guests</strong></span>
-                <button
-                  onClick={() => deletePackage(pkg.id)}
-                  className="p-1.5 rounded-lg text-charcoal-muted hover:text-red-600 hover:bg-red-50"
-                  title="Remove package"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => updatePackage(pkg.id, { status: pkg.status === 'Published' ? 'Draft' : 'Published' })}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition ${
+                      pkg.status === 'Published'
+                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                    }`}
+                  >
+                    {pkg.status}
+                  </button>
+                  <button
+                    onClick={() => deletePackage(pkg.id)}
+                    className="p-1.5 rounded-lg text-charcoal-muted hover:text-red-600 hover:bg-red-50"
+                    title="Remove package"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

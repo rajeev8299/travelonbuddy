@@ -15,10 +15,10 @@ export const AboutPage: React.FC = () => {
           Our Story & Philosophy
         </span>
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
-          Travel Deeper. Feel at Home.
+          Travel With a Local.
         </h1>
-        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
-          TravelOnBuddy connects thoughtful travelers with verified locals in Varanasi and Jaipur—replacing rushed group tours with genuine human connection.
+        <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-xl mx-auto">
+          We connect travelers with verified residents in Varanasi and Jaipur—no rushed group tours, just genuine local perspective.
         </p>
       </div>
 
@@ -39,7 +39,7 @@ export const AboutPage: React.FC = () => {
             A Local Friend, Not a Scripted Tour.
           </h2>
           <p className="text-xs sm:text-sm text-charcoal-light leading-relaxed">
-            Conventional tours bundle visitors into large herds, rush them through scripted lectures, and shepherd them into commission-paying gift shops. We created a fundamentally different human model: pairing travelers with educated, cultured local residents who walk with you as a trusted local friend.
+            Instead of crowded buses and commission-based shopping stops, you walk at your own pace with someone who actually lives in the city.
           </p>
 
           <div className="space-y-3 pt-2 text-xs text-charcoal-light">

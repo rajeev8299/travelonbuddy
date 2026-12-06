@@ -135,7 +135,7 @@ export const JoinBuddyPage: React.FC = () => {
             Turn Your Local Knowledge Into Memorable Experiences.
           </h1>
           <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-            Share the stories, culture, and hidden corners of Varanasi or Jaipur with curious travelers. Every application is verified before approval.
+            Apply to host travelers in Varanasi or Jaipur. All applications are reviewed by our team.
           </p>
         </div>
 

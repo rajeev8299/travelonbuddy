@@ -34,6 +34,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/destinations/jaipur" className="hover:text-[#1D1D1F] transition">Jaipur Guide</Link></li>
               <li><Link to="/travel-guides" className="hover:text-[#1D1D1F] transition">Travel Articles</Link></li>
               <li><Link to="/experiences" className="hover:text-[#1D1D1F] transition">{t.navbar.experiences}</Link></li>
+              <li><Link to="/packages" className="hover:text-[#1D1D1F] transition">{t.navbar.packages}</Link></li>
             </ul>
           </div>
 

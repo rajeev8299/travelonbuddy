@@ -41,10 +41,10 @@ export const CityDestinationPage: React.FC<{ city: 'Varanasi' | 'Jaipur' }> = ({
               ? 'स्थानीय साथी के साथ जयपुर को जानें।'
               : 'Experience Jaipur With a Local.'}
           </h1>
-          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-xl mx-auto">
             {isVaranasi
-              ? 'Walk sacred ghats, witness evening Ganga Aarti, and explore hidden silk-weaving lanes beside a verified Varanasi companion.'
-              : 'Explore Hawa Mahal, Amber Fort, royal palaces, and historic Pink City bazaars alongside a verified Jaipur companion.'}
+              ? 'Sacred ghats, morning boat rides, and local food with a verified resident.'
+              : 'Royal forts, heritage palaces, and Pink City bazaars with a verified resident.'}
           </p>
 
           <div className="pt-2 flex flex-wrap justify-center gap-3">

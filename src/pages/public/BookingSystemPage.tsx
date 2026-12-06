@@ -25,6 +25,9 @@ export const BookingSystemPage: React.FC = () => {
   const endDateFromUrl = searchParams.get('endDate');
   const travelersFromUrl = Number(searchParams.get('travelers')) || 2;
   const categoryFromUrl = (searchParams.get('category') as BookingCategory) || 'HALF_DAY';
+  const packageFromUrl = searchParams.get('package') || '';
+  const packagePriceFromUrl = searchParams.get('price') || '';
+  const packageDurationFromUrl = searchParams.get('duration') || '';
 
   // Find buddy from URL if given
   const preselectedBuddy = buddies.find(
@@ -114,7 +117,9 @@ export const BookingSystemPage: React.FC = () => {
   const [pickupLocation, setPickupLocation] = useState(
     destinationCity === 'Jaipur' ? 'Hotel / Central Jaipur Railway Station' : 'Hotel Taj Ganges / Assi Ghat'
   );
-  const [specialRequests, setSpecialRequests] = useState('');
+  const [specialRequests, setSpecialRequests] = useState(
+    packageFromUrl ? `Selected Package: ${packageFromUrl}` : ''
+  );
   const [travelerName, setTravelerName] = useState(currentUser?.name || '');
   const [travelerEmail, setTravelerEmail] = useState(currentUser?.email || '');
   const [travelerPhone, setTravelerPhone] = useState('+91 98201 44521');
@@ -267,6 +272,14 @@ export const BookingSystemPage: React.FC = () => {
               <p className="text-xs text-[#6E6E73] font-light">
                 Select your supported destination city, travel dates, companion duration, and party size.
               </p>
+              {packageFromUrl && (
+                <div className="mt-3 inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFF7ED] border border-[#FF5F1F]/25 text-xs text-[#1D1D1F]">
+                  <span className="font-semibold text-[#FF5F1F]">Preselected Package:</span>
+                  <span className="font-medium">{packageFromUrl}</span>
+                  {packageDurationFromUrl && <span className="text-[#6E6E73]">• {packageDurationFromUrl}</span>}
+                  {packagePriceFromUrl && <span className="font-semibold">• ₹{Number(packagePriceFromUrl).toLocaleString('en-IN')}</span>}
+                </div>
+              )}
             </div>
 
             {/* City Selection */}

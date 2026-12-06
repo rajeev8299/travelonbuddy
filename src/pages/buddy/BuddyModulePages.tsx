@@ -38,6 +38,7 @@ export const BuddyModulePages: React.FC<{
     showToast,
     language,
     buddies,
+    updateBuddyDetails,
     currentUser,
     buddyServices,
     addBuddyService,
@@ -81,6 +82,41 @@ export const BuddyModulePages: React.FC<{
 
   const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const langs = languagesStr
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    updateBuddyDetails(myProfile.id, {
+      name: name.trim(),
+      title: title.trim(),
+      nativeOf: nativeOf.trim(),
+      bio: bio.trim(),
+      languages: langs,
+      hourlyRate: Number(hourlyRate),
+      halfDayRate: Number(halfDayRate),
+      fullDayRate: Number(fullDayRate),
+    });
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+      fetch(`${apiBase}/api/buddies/me/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          title: title.trim(),
+          bio: bio.trim(),
+          languages: langs,
+          hourlyRate: Number(hourlyRate),
+        }),
+      }).catch(() => {});
+    }
+
     showToast('Buddy Profile and pricing updated successfully!');
   };
 
@@ -90,10 +126,13 @@ export const BuddyModulePages: React.FC<{
       showToast('Please enter service name.');
       return;
     }
+    const buddyCity: 'Varanasi' | 'Jaipur' = myProfile.nativeOf.toLowerCase().includes('jaipur')
+      ? 'Jaipur'
+      : 'Varanasi';
     addBuddyService({
       buddyId: myId,
       name: newServiceName,
-      city: 'Varanasi',
+      city: buddyCity,
       description: newServiceDesc || 'Curated local companion walkthrough.',
       duration: newServiceDuration,
       capacity: 5,
@@ -392,7 +431,27 @@ export const BuddyModulePages: React.FC<{
           </div>
 
           <button
-            onClick={() => showToast('Weekly availability saved successfully!')}
+            onClick={() => {
+              const activeDays = Object.entries(availableSlots)
+                .filter(([, on]) => on)
+                .map(([d]) => d.charAt(0).toUpperCase() + d.slice(1, 3))
+                .join(', ');
+              const summary = activeDays ? `Available: ${activeDays}` : 'Currently unavailable';
+              updateBuddyDetails(myProfile.id, { availabilityNote: summary });
+              const token = localStorage.getItem('tob_api_token');
+              if (token) {
+                const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+                fetch(`${apiBase}/api/buddies/me/profile`, {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({ availability: summary }),
+                }).catch(() => {});
+              }
+              showToast('Weekly availability saved successfully!');
+            }}
             className="px-6 py-2.5 rounded-xl bg-saffron text-white text-xs font-bold hover:bg-saffron-light"
           >
             Save Weekly Schedule

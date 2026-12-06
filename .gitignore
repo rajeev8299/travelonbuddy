@@ -30,6 +30,7 @@ dist-ssr
 server/data/*.db
 server/data/*-wal
 server/data/*-shm
+server/data/backups/
 server/private/
 
 # Editor directories and files

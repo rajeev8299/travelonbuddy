@@ -513,3 +513,61 @@ authRouter.get('/me', requireAuth, (req, res) => {
   }
   return res.json({ success: true, user });
 });
+
+/**
+ * Logout & revoke current JWT token
+ * POST /api/auth/logout
+ */
+authRouter.post('/logout', requireAuth, (req, res) => {
+  try {
+    const jti = req.user.jti;
+    const expMs = req.user.exp ? req.user.exp * 1000 : Date.now() + 2 * 60 * 60 * 1000;
+    if (jti) {
+      db.prepare('INSERT OR IGNORE INTO revoked_tokens (jti, user_id, expires_at_ms) VALUES (?, ?, ?)').run(
+        jti,
+        req.user.id,
+        expMs
+      );
+      db.prepare('DELETE FROM revoked_tokens WHERE expires_at_ms < ?').run(Date.now());
+    }
+    return res.json({ success: true, message: 'Logged out successfully' });
+  } catch (err) {
+    console.error('[AUTH] Logout error:', err.message);
+    return res.status(500).json({ success: false, error: 'Logout failed' });
+  }
+});
+
+/**
+ * Authenticated User: Change password
+ * POST /api/auth/change-password
+ */
+authRouter.post('/change-password', requireAuth, (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ success: false, error: 'Current password and new password are required' });
+  }
+  if (String(newPassword).length < 8) {
+    return res.status(400).json({ success: false, error: 'New password must be at least 8 characters' });
+  }
+
+  try {
+    const user = db.prepare('SELECT id, email, password_hash FROM users WHERE id = ?').get(req.user.id);
+    if (!user || !verifyPassword(currentPassword, user.password_hash)) {
+      return res.status(401).json({ success: false, error: 'Current password is incorrect' });
+    }
+
+    const updatedHash = hashPassword(newPassword);
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(updatedHash, user.id);
+
+    logSecurityEvent('PASSWORD_CHANGED', {
+      emailHash: hashIdentifier(user.email),
+      emailMasked: maskEmail(user.email),
+      ipMasked: maskIp(getClientIp(req)),
+    });
+
+    return res.json({ success: true, message: 'Password updated successfully' });
+  } catch (err) {
+    console.error('[AUTH] Change password error:', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to update password' });
+  }
+});

@@ -7,13 +7,13 @@ export const SafetyPage: React.FC = () => {
     <div className="layout-container py-12 sm:py-16 space-y-12">
       <div className="space-y-3 max-w-2xl mx-auto text-center">
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#FF5F1F] block">
-          Trust & Verification
+          Safety & Trust
         </span>
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
-          Designed Around Your Safety.
+          Your Safety Comes First.
         </h1>
         <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-          Every companion is personally vetted, identity-verified, and held to clear conduct standards for complete peace of mind.
+          Every companion is identity-checked and interviewed in person before joining.
         </p>
       </div>
 

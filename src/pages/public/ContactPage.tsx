@@ -46,13 +46,13 @@ export const ContactPage: React.FC = () => {
       {/* Header */}
       <div className="space-y-3 max-w-2xl mx-auto text-center">
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
-          Support & Operations
+          Contact
         </span>
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
-          We’re Here to Help.
+          Get in Touch.
         </h1>
         <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-          Have custom itinerary requests, accessibility questions, or partnership inquiries? Reach out to our local team anytime.
+          Questions about a trip, group booking, or partnering with us? Message our team.
         </p>
       </div>
 

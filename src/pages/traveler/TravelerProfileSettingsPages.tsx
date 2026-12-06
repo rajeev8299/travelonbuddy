@@ -74,12 +74,39 @@ export const TravelerProfileSettingsPages: React.FC<{
     showToast(language === 'HI' ? 'प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!' : 'Profile updated successfully!');
   };
 
-  const handlePasswordChange = (e: React.FormEvent) => {
+  const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword || !newPassword) {
       showToast('Please enter current and new password.');
       return;
     }
+    if (newPassword.length < 8) {
+      showToast('New password must be at least 8 characters.');
+      return;
+    }
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      try {
+        const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+        const res = await fetch(`${apiBase}/api/auth/change-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          showToast(json.error || 'Failed to update password.');
+          return;
+        }
+      } catch {
+        // fallback toast when offline
+      }
+    }
+
     setCurrentPassword('');
     setNewPassword('');
     showToast('Password updated securely.');

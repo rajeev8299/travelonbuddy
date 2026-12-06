@@ -9,6 +9,9 @@ import { securityRouter } from './routes/security.js';
 import { imagesRouter, uploadsDir } from './routes/images.js';
 import { seoRouter } from './routes/seo.js';
 import { buddyApplicationsRouter } from './routes/buddyApplications.js';
+import { packagesRouter } from './routes/packages.js';
+import { bookingsRouter } from './routes/bookings.js';
+import { supportRouter } from './routes/support.js';
 
 // Initialize SQLite database schema
 initDatabase();
@@ -99,9 +102,30 @@ app.disable('etag'); // Prevents caching fingerprinting
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   next();
+});
+
+// ─── GLOBAL API RATE LIMITER ──────────────────────────────────────────────────
+const apiRateMap = new Map();
+const API_RATE_WINDOW_MS = 60_000;
+const API_RATE_MAX_REQUESTS = process.env.NODE_ENV === 'test' ? 1000 : 120;
+
+app.use('/api', (req, res, next) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  const entry = apiRateMap.get(ip);
+  if (!entry || now - entry.windowStart > API_RATE_WINDOW_MS) {
+    apiRateMap.set(ip, { count: 1, windowStart: now });
+    return next();
+  }
+  entry.count += 1;
+  if (entry.count > API_RATE_MAX_REQUESTS) {
+    return res.status(429).json({ success: false, error: 'Rate limit exceeded. Please try again shortly.' });
+  }
+  return next();
 });
 
 // ─── HEALTH CHECK ─────────────────────────────────────────────────────────────
@@ -132,6 +156,9 @@ app.use('/api/admin/security', securityRouter);
 app.use('/api/images', imagesRouter);
 app.use('/api/seo', seoRouter);
 app.use('/api/buddy-applications', buddyApplicationsRouter);
+app.use('/api/packages', packagesRouter);
+app.use('/api/bookings', bookingsRouter);
+app.use('/api/support', supportRouter);
 
 // ─── 404 HANDLER ──────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => {

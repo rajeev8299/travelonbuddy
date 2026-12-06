@@ -539,11 +539,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [setAuthUser]);
 
   const login = useCallback((emailInput: string, passwordInput: string) => {
-    // When Supabase is configured, reject mock demo bypass to protect real database
-    if (isSupabaseConfigured()) {
+    // When Supabase is configured or in production without explicit demo flag, reject mock demo bypass
+    const allowDemoFallback = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_AUTH === 'true';
+    if (isSupabaseConfigured() || !allowDemoFallback) {
       return {
         success: false,
-        message: 'Direct demo authentication is disabled when Supabase is active. Please authenticate via Supabase Auth.',
+        message: 'Direct demo authentication is disabled. Please sign in with your registered account.',
       };
     }
 
@@ -590,10 +591,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const logout = () => {
+    const apiToken = localStorage.getItem('tob_api_token');
+    if (apiToken) {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+      fetch(`${apiBase}/api/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiToken}` },
+      }).catch(() => {});
+    }
+
     setCurrentUser(null);
     setActiveRoleState('public');
     try {
       localStorage.removeItem('tob_auth_user');
+      localStorage.removeItem('tob_api_token');
     } catch (err) {
       console.error(err);
     }
@@ -674,7 +685,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRequests(prev => [created, ...prev]);
     showToast(`Request ${created.bookingRef} successfully submitted for review!`);
 
-    // Asynchronously save to Supabase if configured
+    // Asynchronously save to Express API & Supabase if configured
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+    const apiToken = localStorage.getItem('tob_api_token');
+    fetch(`${apiBase}/api/bookings`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {}),
+      },
+      body: JSON.stringify(created),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.success && json.data?.id) {
+          setRequests((prev) => prev.map((r) => (r.id === created.id ? json.data : r)));
+        }
+      })
+      .catch(() => {});
+
     if (isSupabaseConfigured()) {
       db.bookings.create(created).catch((err) => {
         console.error('Failed to sync booking to Supabase:', err);
@@ -785,7 +814,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setTimeout(() => attemptAutomaticConfirmationEmail(targetBooking), 0);
       }
 
-      // Persist status change to Supabase if configured
+      // Persist status change to Express API & Supabase if configured
+      const apiToken = localStorage.getItem('tob_api_token');
+      if (apiToken) {
+        const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+        fetch(`${apiBase}/api/bookings/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiToken}`,
+          },
+          body: JSON.stringify({
+            status,
+            assignedBuddyId: buddyId,
+            assignedBuddyName: buddyName,
+          }),
+        }).catch(() => {});
+      }
+
       if (isSupabaseConfigured() && targetBooking) {
         db.bookings.updateStatus(id, status, targetBooking.timeline, buddyId, buddyName).catch((err) => {
           console.error('Failed to update booking status in Supabase:', err);
@@ -878,6 +924,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       })
     );
+    const apiToken = localStorage.getItem('tob_api_token');
+    if (apiToken) {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+      fetch(`${apiBase}/api/bookings/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiToken}`,
+        },
+        body: JSON.stringify({ status: 'Cancelled', cancellationReason: reason }),
+      }).catch(() => {});
+    }
     showToast('Booking has been cancelled.');
   };
 
@@ -1128,11 +1186,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       status: 'New',
     };
     setEnquiries(prev => [created, ...prev]);
-    showToast('Enquiry received! Our Varanasi team will connect soon.');
+
+    fetch(`${PACKAGES_API_BASE}/api/support/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(enq),
+    }).catch(() => {});
+
+    showToast('Enquiry received! Our team will connect soon.');
   };
 
   const updateEnquiryStatus = (id: string, status: ContactEnquiry['status']) => {
     setEnquiries(prev => prev.map(e => (e.id === id ? { ...e, status } : e)));
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/support/enquiries/admin/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      }).catch(() => {});
+    }
+
     showToast(`Enquiry marked as ${status}`);
   };
 
@@ -1235,19 +1313,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const createSupportTicket = (ticket: Omit<SupportTicket, 'id' | 'ticketRef' | 'createdAt' | 'status'>) => {
+    const tempId = `tkt-${Date.now()}`;
     const created: SupportTicket = {
       ...ticket,
-      id: `tkt-${Date.now()}`,
+      id: tempId,
       ticketRef: `SUP-${Math.floor(1000 + Math.random() * 9000)}`,
       createdAt: new Date().toISOString(),
       status: 'Open',
     };
     setSupportTickets((prev) => [created, ...prev]);
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/support/tickets`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(ticket),
+      }).catch(() => {});
+    }
+
     showToast(`Support Ticket ${created.ticketRef} created. Our team will respond shortly.`);
   };
 
   const updateTicketStatus = (id: string, status: SupportTicket['status']) => {
     setSupportTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/support/tickets/admin/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      }).catch(() => {});
+    }
+
     showToast(`Ticket status changed to ${status}`);
   };
 
@@ -1322,21 +1427,115 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       coverImage: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80',
       status: 'Published',
     },
+    {
+      id: 'pkg-varanasi-evening-aarti',
+      titleEn: 'Varanasi Ghats & Evening Ganga Aarti',
+      titleHi: 'वाराणसी घाट एवं संध्या गंगा आरती',
+      city: 'Varanasi',
+      category: 'Spiritual',
+      duration: 'Half Day (4 Hours)',
+      descriptionEn: 'Sunset walk from Assi to Dashashwamedh Ghat, old-city tea stops, and reserved viewing for the evening Ganga Aarti.',
+      descriptionHi: 'अस्सी से दशाश्वमेध घाट की संध्या सैर, बनारसी चाय और भव्य गंगा आरती दर्शन।',
+      price: 1499,
+      maxPartySize: 5,
+      includedEn: ['Verified local companion', 'Guided ghat walk', 'Ganga Aarti viewing guidance'],
+      includedHi: ['सत्यापित स्थानीय साथी', 'घाटों की सैर', 'गंगा आरती दर्शन मार्गदर्शन'],
+      coverImage: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80',
+      status: 'Published',
+    },
+    {
+      id: 'pkg-jaipur-pinkcity-custom',
+      titleEn: 'Pink City Food & Custom Walk',
+      titleHi: 'पिंक सिटी खान-पान एवं कस्टम वॉक',
+      city: 'Jaipur',
+      category: 'Custom',
+      duration: 'Half Day (4 Hours)',
+      descriptionEn: 'Flexible walking route through Johari and Bapu bazaars with iconic Jaipur kachori, lassi, and artisan stops.',
+      descriptionHi: 'जोहरी और बापू बाजार की सैर, जयपुर के प्रसिद्ध व्यंजनों और शिल्पकारों से मिलन।',
+      price: 1599,
+      maxPartySize: 4,
+      includedEn: ['Custom itinerary planning', 'Verified Jaipur companion', 'Bazaar navigation & food stops'],
+      includedHi: ['कस्टम यात्रा योजना', 'सत्यापित जयपुर साथी', 'बाजार एवं खान-पान मार्गदर्शन'],
+      coverImage: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+      status: 'Published',
+    },
   ]);
 
+  const PACKAGES_API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${PACKAGES_API_BASE}/api/packages`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.success && Array.isArray(json.data) && json.data.length > 0) {
+          setPackages(json.data);
+        }
+      })
+      .catch(() => {
+        // Fallback to local seeded packages when API server is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [PACKAGES_API_BASE]);
+
   const addPackage = (pkg: Omit<TravelPackage, 'id'>) => {
-    const created: TravelPackage = { ...pkg, id: `pkg-${Date.now()}` };
+    const tempId = `pkg-${Date.now()}`;
+    const created: TravelPackage = { ...pkg, id: tempId };
     setPackages((prev) => [created, ...prev]);
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/packages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(pkg),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json?.success && json.data?.id) {
+            setPackages((prev) => prev.map((p) => (p.id === tempId ? json.data : p)));
+          }
+        })
+        .catch(() => {});
+    }
+
     showToast(`Package "${created.titleEn}" published successfully.`);
   };
 
   const updatePackage = (id: string, updated: Partial<TravelPackage>) => {
     setPackages((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated } : p)));
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/packages/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(updated),
+      }).catch(() => {});
+    }
+
     showToast('Package updated successfully.');
   };
 
   const deletePackage = (id: string) => {
     setPackages((prev) => prev.filter((p) => p.id !== id));
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/packages/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+
     showToast('Package removed.');
   };
 
@@ -1367,8 +1566,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ]);
 
   const addBuddyService = (service: Omit<BuddyServiceItem, 'id'>) => {
-    const created: BuddyServiceItem = { ...service, id: `srv-${Date.now()}` };
+    const tempId = `srv-${Date.now()}`;
+    const created: BuddyServiceItem = { ...service, id: tempId };
     setBuddyServices((prev) => [created, ...prev]);
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/buddies/me/services`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(service),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json?.success && json.data?.id) {
+            setBuddyServices((prev) =>
+              prev.map((s) => (s.id === tempId ? { ...s, id: json.data.id } : s))
+            );
+          }
+        })
+        .catch(() => {});
+    }
+
     showToast(`Service "${created.name}" submitted for approval.`);
   };
 
@@ -1379,6 +1601,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteBuddyService = (id: string) => {
     setBuddyServices((prev) => prev.filter((s) => s.id !== id));
+
+    const token = localStorage.getItem('tob_api_token');
+    if (token) {
+      fetch(`${PACKAGES_API_BASE}/api/buddies/me/services/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+
     showToast('Service removed.');
   };
 

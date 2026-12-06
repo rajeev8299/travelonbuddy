@@ -103,15 +103,15 @@ export const TravelGuidesPage: React.FC<{ filterCity?: 'Varanasi' | 'Jaipur' }> 
       <div className="layout-container space-y-12">
         <header className="max-w-3xl mx-auto text-center space-y-4">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF5F1F] block">
-            Editorial Travel Guides
+            Travel Guides
           </span>
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
             {resolvedCityFilter
-              ? `${resolvedCityFilter}, Insider Edition.`
-              : 'Stories & Guides for Curious Travelers.'}
+              ? `${resolvedCityFilter} Travel Notes`
+              : 'Varanasi & Jaipur Guides'}
           </h1>
-          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-2xl mx-auto">
-            Thoughtful, practical insights on Varanasi and Jaipur—from morning rituals and etiquette to local cuisine and heritage walks.
+          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed max-w-xl mx-auto">
+            Practical local notes on ghats, forts, food, and etiquette.
           </p>
 
           <div className="flex flex-wrap justify-center gap-2 pt-2">

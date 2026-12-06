@@ -9,56 +9,10 @@ import { TESTIMONIALS_DATA } from '../../data/mockData';
 import { getAssetUrl } from '../../utils/assetHelper';
 
 export const HomePage: React.FC = () => {
-  const { destinations, buddies, experiences, t, language, getManagedImage } = useApp();
+  const { destinations, buddies, experiences, packages, t, language, getManagedImage } = useApp();
   const heroBg = getManagedImage('hero.background', getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg'));
-
-  // Curated Packages
-  const packages = [
-    {
-      title: language === 'HI' ? 'प्रातःकालीन बनारस' : 'Morning Awakening',
-      subtitle: language === 'HI' ? 'सुबह-ए-बनारस एवं प्राचीन घाट भ्रमण' : 'Subah-e-Banaras & Old Ghat Walk',
-      city: 'Varanasi',
-      duration: language === 'HI' ? '3.5 घंटे (प्रातः 5:00 – 8:30)' : '3.5 Hours (5:00 AM – 8:30 AM)',
-      people: language === 'HI' ? '1 से 4 व्यक्ति' : '1 to 4 People',
-      places: language === 'HI' ? 'अस्सी घाट, तुलसी घाट, पारंपरिक अखाड़ा, लकड़ी की नौका यात्रा एवं कुल्हड़ चाय' : 'Assi Ghat, Tulsi Ghat, Akhada visit, Morning wooden boat ride & hot kulhad chai',
-      buddyFee: '₹1,500',
-      extras: language === 'HI' ? 'नौका शुल्क (~₹400) वास्तविक खर्च पर देय' : 'Boat fee (~₹400) payable at actuals',
-      popular: false,
-    },
-    {
-      title: language === 'HI' ? 'काशी की आत्मा' : 'Soul of Kashi',
-      subtitle: language === 'HI' ? 'धरोहर गलियाँ, विश्वनाथ धाम एवं गंगा आरती' : 'Heritage Gallis, Vishwanath Dham & River Aarti',
-      city: 'Varanasi',
-      duration: language === 'HI' ? 'आधा दिन (4.5 घंटे)' : 'Half Day (4.5 Hours)',
-      people: language === 'HI' ? '1 से 4 व्यक्ति' : '1 to 4 People',
-      places: language === 'HI' ? 'काशी विश्वनाथ कॉरिडोर, प्राचीन गलियाँ, कचौड़ी गली स्वाद एवं दशाश्वमेध महाआरती' : 'Kashi Vishwanath Corridor, Old Alleyways, Kachori Gali tasting & Evening Dashashwamedh Aarti',
-      buddyFee: '₹2,400',
-      extras: language === 'HI' ? 'प्रसाद एवं खान-पान वास्तविक खर्च पर देय' : 'Food tastings and offerings at actuals',
-      popular: true,
-    },
-    {
-      title: language === 'HI' ? 'शाही जयपुर विरासत' : 'Royal Jaipur Heritage',
-      subtitle: language === 'HI' ? 'हवा महल, आमेर किला एवं चारदीवारी शहर' : 'Hawa Mahal, Amber Fort & Old Walled Bazaars',
-      city: 'Jaipur',
-      duration: language === 'HI' ? 'पूरा दिन (7 घंटे)' : 'Full Day (7 Hours)',
-      people: language === 'HI' ? '1 से 5 व्यक्ति' : '1 to 5 People',
-      places: language === 'HI' ? 'हवा महल झरोखे, जोहरी बाज़ार, आमेर शीश महल एवं प्रामाणिक राजस्थानी स्वाद' : 'Hawa Mahal lattice balconies, Johari Gem Bazaar, Amber Sheesh Mahal & authentic Ghewar tasting',
-      buddyFee: '₹3,500',
-      extras: language === 'HI' ? 'किला प्रवेश एवं स्थानीय टैक्सी वास्तविक खर्च पर देय' : 'Monument entry & local cab conveyance at actuals',
-      popular: false,
-    },
-    {
-      title: language === 'HI' ? 'संपूर्ण बनारस अनुभव' : 'The Complete Immersion',
-      subtitle: language === 'HI' ? 'आरामदायक पूरे दिन का सांस्कृतिक सफर' : 'Unhurried Full-Day Cultural Odyssey',
-      city: 'Varanasi',
-      duration: language === 'HI' ? 'पूरा दिन (8 घंटे)' : 'Full Day (8 Hours)',
-      people: language === 'HI' ? '1 से 5 व्यक्ति' : '1 to 5 People',
-      places: language === 'HI' ? 'सूर्योदय नौका यात्रा, मदनपुरा के बुनकर करघे, सारनाथ स्तूप एवं संध्या आरती' : 'Sunrise Boat, Weaver Pit-looms of Madanpura, Sarnath Deer Park & Evening Aarti vantage',
-      buddyFee: '₹3,800',
-      extras: language === 'HI' ? 'स्थानीय वाहन/टैक्सी वास्तविक खर्च पर देय' : 'Auto/Cab conveyance at actuals',
-      popular: false,
-    },
-  ];
+  const previewPackages = packages.filter((p) => p.status === 'Published').slice(0, 3);
+  const approvedBuddies = buddies.filter((b) => b.status === 'Approved').slice(0, 3);
 
   return (
     <div className="bg-[#FAFAF8] text-[#1D1D1F] selection:bg-[#FF5F1F]/20 selection:text-[#EC5800]">
@@ -184,9 +138,11 @@ export const HomePage: React.FC = () => {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
             {t.howItWorks.title}
           </h2>
-          <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
-            {t.howItWorks.subtitle}
-          </p>
+          {t.howItWorks.subtitle && (
+            <p className="text-sm sm:text-base text-[#6E6E73] font-light leading-relaxed">
+              {t.howItWorks.subtitle}
+            </p>
+          )}
         </div>
 
         {/* Desktop: Horizontal Connected 4-Step Sequence | Mobile: Clean Vertical Sequence */}
@@ -325,7 +281,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {buddies.slice(0, 3).map((buddy) => (
+          {approvedBuddies.map((buddy) => (
             <div
               key={buddy.id}
               className="bg-white rounded-3xl p-7 border border-[#E8E8E6] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] hover:border-[#D2D2D7] transition-all duration-300 flex flex-col justify-between"
@@ -485,8 +441,8 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. TRAVEL PACKAGES — Clean & Transparent */}
-      <section id="packages" className="py-24 sm:py-32 layout-container">
+      {/* 6. TRAVEL PACKAGES — Clean & Transparent Preview */}
+      <section className="py-24 sm:py-32 layout-container">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
           <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#F28C28] block">
             {t.packages.eyebrow}
@@ -500,66 +456,94 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-          {packages.map((pkg) => (
-            <div
-              key={pkg.title}
-              className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 relative motion-gpu ${pkg.popular
-                ? 'bg-white border-2 border-[#FF5F1F] shadow-[0_12px_36px_rgba(255,95,31,0.12)] hover:shadow-[0_20px_48px_rgba(255,95,31,0.18)]'
-                : 'bg-white border border-[#E8E8E6] shadow-sm hover:border-[#D2D2D7] hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)]'
-                }`}
-            >
-              {pkg.popular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FF5F1F] text-white text-[11px] font-semibold uppercase tracking-wider px-3.5 py-0.5 rounded-full shadow-2xs">
-                  Most Popular
-                </span>
-              )}
+          {previewPackages.map((pkg, idx) => {
+            const title = language === 'HI' && pkg.titleHi ? pkg.titleHi : pkg.titleEn;
+            const desc = language === 'HI' && pkg.descriptionHi ? pkg.descriptionHi : pkg.descriptionEn;
+            const inclusions = language === 'HI' && pkg.includedHi?.length ? pkg.includedHi : pkg.includedEn;
+            const isPopular = idx === 0;
+            const durLower = pkg.duration.toLowerCase();
+            const bookingCat = durLower.includes('half') || durLower.includes('3 hour') || durLower.includes('4 hour') ? 'HALF_DAY' : 'FULL_DAY';
+            const bookUrl = `/book?destination=${encodeURIComponent(pkg.city)}&packageId=${encodeURIComponent(pkg.id)}&package=${encodeURIComponent(pkg.titleEn)}&category=${bookingCat}&price=${pkg.price}&duration=${encodeURIComponent(pkg.duration)}`;
 
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-xl font-bold text-[#1D1D1F]">{pkg.title}</h3>
-                  <p className="text-xs text-[#6E6E73] mt-1 font-light">{pkg.subtitle}</p>
+            return (
+              <div
+                key={pkg.id}
+                className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 relative motion-gpu ${isPopular
+                  ? 'bg-white border-2 border-[#FF5F1F] shadow-[0_12px_36px_rgba(255,95,31,0.12)] hover:shadow-[0_20px_48px_rgba(255,95,31,0.18)]'
+                  : 'bg-white border border-[#E8E8E6] shadow-sm hover:border-[#D2D2D7] hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)]'
+                  }`}
+              >
+                {isPopular && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FF5F1F] text-white text-[11px] font-semibold uppercase tracking-wider px-3.5 py-0.5 rounded-full shadow-2xs">
+                    {t.packages.mostPopular}
+                  </span>
+                )}
+
+                <div className="space-y-6">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF5F1F] block mb-1">
+                      {pkg.city} • {pkg.category}
+                    </span>
+                    <h3 className="text-xl font-bold text-[#1D1D1F]">{title}</h3>
+                    <p className="text-xs text-[#6E6E73] mt-1 font-light line-clamp-2">{desc}</p>
+                  </div>
+
+                  <div className="space-y-2 text-xs border-y border-[#E8E8E6] py-4">
+                    <div className="flex justify-between">
+                      <span className="text-[#6E6E73]">{t.common.duration}:</span>
+                      <span className="font-medium text-[#1D1D1F]">{pkg.duration}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#6E6E73]">{t.packages.partySize}:</span>
+                      <span className="font-medium text-[#1D1D1F]">1 to {pkg.maxPartySize}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-medium text-[#1D1D1F] block">{t.common.included}:</span>
+                    <p className="text-xs text-[#6E6E73] font-light leading-relaxed">
+                      {inclusions.slice(0, 3).join(' • ')}
+                    </p>
+                  </div>
+
+                  <div className="pt-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-3xl font-sans font-bold text-[#1D1D1F]">₹{pkg.price.toLocaleString('en-IN')}</span>
+                      <span className="text-xs text-[#6E6E73]">{t.packages.honorarium}</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-2 text-xs border-y border-[#E8E8E6] py-4">
-                  <div className="flex justify-between">
-                    <span className="text-[#6E6E73]">Duration:</span>
-                    <span className="font-medium text-[#1D1D1F]">{pkg.duration}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#6E6E73]">Party Size:</span>
-                    <span className="font-medium text-[#1D1D1F]">{pkg.people}</span>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-[#1D1D1F] block">Places Covered:</span>
-                  <p className="text-xs text-[#6E6E73] font-light leading-relaxed">
-                    {pkg.places}
-                  </p>
-                </div>
-
-                <div className="pt-2">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-sans font-bold text-[#1D1D1F]">{pkg.buddyFee}</span>
-                    <span className="text-xs text-[#6E6E73]">companion honorarium</span>
-                  </div>
-                  <p className="text-[11px] text-[#86868B] mt-1">{pkg.extras}</p>
+                <div className="pt-8 flex items-center gap-2.5">
+                  <Link
+                    to={`/packages/${encodeURIComponent(pkg.id)}`}
+                    className="flex-1 py-3 rounded-full border border-[#E8E8E6] hover:border-[#1D1D1F] text-[#1D1D1F] text-xs font-semibold text-center transition"
+                  >
+                    {t.common.viewDetails}
+                  </Link>
+                  <Link
+                    to={bookUrl}
+                    className={`flex-1 py-3 rounded-full text-xs font-semibold text-center block transition-all active:scale-95 ${isPopular
+                      ? 'bg-[#F28C28] hover:bg-[#EC5800] text-white shadow-sm'
+                      : 'bg-[#1D1D1F] hover:bg-[#2C2C2E] text-white'
+                      }`}
+                  >
+                    {t.packages.bookPackage}
+                  </Link>
                 </div>
               </div>
+            );
+          })}
+        </div>
 
-              <div className="pt-8">
-                <Link
-                  to={`/book?destination=${encodeURIComponent(pkg.city || 'Varanasi')}&package=${encodeURIComponent(pkg.title)}`}
-                  className={`w-full py-3 rounded-full text-xs font-semibold text-center block transition-all active:scale-95 ${pkg.popular
-                    ? 'bg-[#F28C28] hover:bg-[#EC5800] text-white shadow-sm'
-                    : 'bg-[#1D1D1F] hover:bg-[#2C2C2E] text-white'
-                    }`}
-                >
-                  Book Package
-                </Link>
-              </div>
-            </div>
-          ))}
+        <div className="text-center pt-10">
+          <Link
+            to="/packages"
+            className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full border border-[#E8E8E6] hover:border-[#1D1D1F] bg-white text-xs font-semibold text-[#1D1D1F] transition"
+          >
+            <span>{language === 'HI' ? 'सभी पैकेज देखें' : 'View All Packages'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
@@ -573,9 +557,11 @@ export const HomePage: React.FC = () => {
             <h2 className="text-3xl sm:text-5xl font-sans font-bold tracking-tight text-[#1D1D1F]">
               {t.testimonials.title}
             </h2>
-            <p className="text-sm sm:text-base text-[#6E6E73] font-light max-w-md mx-auto">
-              {t.testimonials.subtitle}
-            </p>
+            {t.testimonials.subtitle && (
+              <p className="text-sm sm:text-base text-[#6E6E73] font-light max-w-md mx-auto">
+                {t.testimonials.subtitle}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
@@ -623,12 +609,12 @@ export const HomePage: React.FC = () => {
       <section className="w-full py-20 sm:py-28 lg:py-32 layout-container text-center">
         <div className="max-w-4xl mx-auto space-y-6">
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[#1D1D1F]">
-            {language === 'HI' ? 'क्या आप अपनी यात्रा के लिए तैयार हैं?' : 'Ready to explore with a local?'}
+            {language === 'HI' ? 'यात्रा शुरू करें।' : 'Ready to explore?'}
           </h2>
           <p className="text-base sm:text-lg text-[#6E6E73] font-light max-w-xl mx-auto leading-relaxed">
             {language === 'HI'
-              ? 'आज ही अपने सत्यापित स्थानीय साथी को बुक करें और वाराणसी व जयपुर की यादगार यात्रा शुरू करें।'
-              : 'Reserve a verified local companion in Varanasi or Jaipur for a thoughtful, unhurried journey.'}
+              ? 'वाराणसी या जयपुर के लिए अपना सत्यापित स्थानीय साथी बुक करें।'
+              : 'Book a verified local buddy in Varanasi or Jaipur.'}
           </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link

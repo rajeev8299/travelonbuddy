@@ -41,6 +41,7 @@ export function signToken(user) {
       algorithm: 'HS256',
       issuer: 'travelonbuddy-api',
       audience: 'travelonbuddy-client',
+      jwtid: crypto.randomUUID(),
     }
   );
 }
@@ -68,6 +69,12 @@ export function requireAuth(req, res, next) {
       issuer: 'travelonbuddy-api',
       audience: 'travelonbuddy-client',
     });
+    if (decoded.jti) {
+      const revoked = db.prepare('SELECT 1 FROM revoked_tokens WHERE jti = ?').get(decoded.jti);
+      if (revoked) {
+        return res.status(401).json({ success: false, error: 'Session has been logged out. Please sign in again.' });
+      }
+    }
     req.user = decoded;
     next();
   } catch (err) {
@@ -134,11 +141,12 @@ export function requireApprovedBuddy(req, res, next) {
     }
     if (dbUser.role === 'buddy') {
       const buddyProfile = db
-        .prepare('SELECT status FROM buddies WHERE user_id = ? OR LOWER(email) = LOWER(?)')
+        .prepare('SELECT * FROM buddies WHERE user_id = ? OR LOWER(email) = LOWER(?)')
         .get(dbUser.id, dbUser.email);
       if (!buddyProfile || buddyProfile.status !== 'Approved') {
         return res.status(403).json({ success: false, error: 'Your Buddy profile is not currently approved or active' });
       }
+      req.buddyProfile = buddyProfile;
     }
     next();
   } catch (err) {
