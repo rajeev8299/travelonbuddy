@@ -1,6 +1,6 @@
 # TravelOnBuddy — Image Audit Report
 
-**Generated At:** 2026-12-09T20:00:09.228Z
+**Generated At:** 2026-12-09T20:10:00.833Z
 **Supported Cities:** Varanasi and Jaipur
 **Audit Scope:** `src/`, `public/images/`, `server/`, `supabase/`, `IMAGE_SOURCES.md`
 
