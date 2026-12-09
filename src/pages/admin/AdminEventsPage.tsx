@@ -22,6 +22,8 @@ import {
 import { useApp } from '../../context/AppContext';
 import { TravelEvent, EventCategory, EventDateStatus } from '../../types';
 import { getKolkataDateString } from '../../services/eventSyncService';
+import { IMAGES } from '../../assets/images';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const AdminEventsPage: React.FC = () => {
   const {
@@ -94,7 +96,7 @@ export const AdminEventsPage: React.FC = () => {
     setVenueHi('');
     setDescriptionEn('');
     setDescriptionHi('');
-    setCoverImage('https://images.unsplash.com/photo-1571536802807-30451e3955d8?auto=format&fit=crop&w=1200&q=85');
+    setCoverImage(IMAGES.eventDevDeepawali);
     setOrganizer('Department of Tourism');
     setOfficialSourceUrl('https://uptourism.gov.in');
     setIsNearCity(false);
@@ -404,7 +406,11 @@ export const AdminEventsPage: React.FC = () => {
                           <img
                             src={evt.coverImage}
                             alt={evt.titleEn}
-                            className="w-12 h-12 rounded-xl object-cover shrink-0"
+                            width="48"
+                            height="48"
+                            loading="lazy"
+                            onError={(e) => applyContextualImageFallback(e, { city: evt.city, category: evt.category, subject: evt.titleEn })}
+                            className="w-12 h-12 rounded-xl object-cover object-center shrink-0"
                           />
                           <div>
                             <span className="font-bold text-sm text-[#1D1D1F] block">{evt.titleEn}</span>

@@ -5,9 +5,10 @@ import { useApp } from '../../context/AppContext';
 import { DestinationCard } from '../../components/destinations/DestinationCard';
 import { BuddyCard } from '../../components/buddies/BuddyCard';
 import { TRAVEL_GUIDES_DATA } from '../../data/travelGuidesData';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const CityDestinationPage: React.FC<{ city: 'Varanasi' | 'Jaipur' }> = ({ city }) => {
-  const { destinations, buddies, language } = useApp();
+  const { destinations, buddies, language, getManagedImage } = useApp();
   const isVaranasi = city === 'Varanasi';
 
   const cityDestinations = destinations.filter((d) =>
@@ -141,14 +142,23 @@ export const CityDestinationPage: React.FC<{ city: 'Varanasi' | 'Jaipur' }> = ({
               <Link
                 key={guide.slug}
                 to={`/travel-guides/${guide.slug}`}
-                className="bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden hover-lift flex flex-col"
+                className="w-full min-w-0 bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden hover-lift flex flex-col"
               >
-                <img
-                  src={guide.coverImage}
-                  alt={guide.imageAlt}
-                  className="w-full h-48 object-cover"
-                  loading="lazy"
-                />
+                <div className="aspect-[16/10] w-full min-w-0 overflow-hidden bg-[#F5F5F3]">
+                  <img
+                    src={getManagedImage(`guides.${guide.slug}`, guide.coverImage).url}
+                    alt={guide.imageAlt}
+                    width="600"
+                    height="375"
+                    onError={(e) => applyContextualImageFallback(e, {
+                      city: guide.city,
+                      subject: guide.title,
+                    })}
+                    className="w-full h-full object-cover object-center"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
                 <div className="p-6 space-y-2 flex-1 flex flex-col justify-between">
                   <div className="space-y-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF5F1F]">

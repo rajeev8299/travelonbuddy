@@ -1,5 +1,7 @@
 import { IMAGES } from '../assets/images';
 import { DESTINATIONS_DATA, TRAVEL_BUDDIES_DATA, EXPERIENCES_DATA, TESTIMONIALS_DATA } from '../data/mockData';
+import { EVENTS_DATA } from '../data/eventsData';
+import { TRAVEL_GUIDES_DATA } from '../data/travelGuidesData';
 import { getAssetUrl } from '../utils/assetHelper';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -12,6 +14,8 @@ export const IMAGE_SECTIONS = [
   'Varanasi Pages',
   'Jaipur Pages',
   'Travel Experiences',
+  'Events & Festivals',
+  'Packages',
   'Gallery',
   'Blog / Articles',
   'Testimonials',
@@ -66,6 +70,89 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+const DEPRECATED_EXTERNAL_URLS = new Set<string>([
+  'https://images.unsplash.com/photo-1598977123418-454555ac1714',
+  'https://images.unsplash.com/photo-1609946850785-5bcfd35b9b1f',
+  'https://images.unsplash.com/photo-1600100397608-f010e425313a',
+  'https://images.unsplash.com/photo-1561361513-2d000a50f0dc',
+  'https://images.unsplash.com/photo-1548013146-72479768bada',
+  'https://images.unsplash.com/photo-1582510003544-4d00b7f74220',
+  'https://images.unsplash.com/photo-1544735716-392fe2489ffa',
+  'https://images.unsplash.com/photo-1627894483216-2138af692e32',
+  'https://images.unsplash.com/photo-1610030469983-98e550d693c',
+  'https://images.unsplash.com/photo-1610030469983-98e550d6193c',
+  'https://images.unsplash.com/photo-1601050690597-df0568f70950',
+  'https://images.unsplash.com/photo-1596176530529-78163a4f7af2',
+  'https://images.unsplash.com/photo-1576092768241-dec231879fc3',
+  'https://images.unsplash.com/photo-1596422846543-75c6fc197f07',
+  'https://images.unsplash.com/photo-1609766857041-ed402ea8069a',
+  'https://images.unsplash.com/photo-1599661046289-e31897846e41',
+  'https://images.unsplash.com/photo-1477587458883-47145ed94245',
+  'https://images.unsplash.com/photo-1524492412937-b28074a5d7da',
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2',
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e',
+  'https://images.unsplash.com/photo-1580489944761-15a19d654956',
+  'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
+]);
+
+export function isDeprecatedOrStaleUrl(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  const base = trimmed.split('?')[0];
+  return DEPRECATED_EXTERNAL_URLS.has(base);
+}
+
+/**
+ * Merges an incoming override row/patch safely onto a default catalog entry.
+ * Prevents previous/deprecated default URLs in localStorage or DB from overriding verified defaults.
+ */
+export function mergeManagedImagePatch(
+  defaultEntry: ManagedImageEntry,
+  patch: Partial<ManagedImageEntry> & {
+    previous_url?: string | null;
+    source_type?: ImageSourceType;
+    alt_text?: string;
+    object_position?: string;
+    object_fit?: 'cover' | 'contain';
+    overlay_opacity?: number;
+    updated_by?: string;
+    updated_at?: string;
+  },
+  urlPrefixResolver?: (rawUrl: string) => string
+): ManagedImageEntry {
+  const sourceType = (patch.sourceType || patch.source_type || 'default') as ImageSourceType;
+  const rawCandidateUrl = patch.url ? String(patch.url).trim() : '';
+  const resolvedCandidate = rawCandidateUrl && urlPrefixResolver ? urlPrefixResolver(rawCandidateUrl) : rawCandidateUrl;
+
+  const isCustomOverride =
+    (sourceType === 'upload' || sourceType === 'external_url') &&
+    resolvedCandidate !== '' &&
+    !isDeprecatedOrStaleUrl(resolvedCandidate);
+
+  const rawPrev = patch.previousUrl ?? patch.previous_url ?? null;
+  const safePrev = rawPrev && !isDeprecatedOrStaleUrl(rawPrev) ? rawPrev : null;
+
+  return {
+    ...defaultEntry,
+    url: isCustomOverride ? resolvedCandidate : defaultEntry.defaultUrl,
+    defaultUrl: defaultEntry.defaultUrl,
+    previousUrl: safePrev,
+    sourceType: isCustomOverride ? sourceType : 'default',
+    altText: patch.altText ?? patch.alt_text ?? defaultEntry.altText,
+    title: patch.title ?? defaultEntry.title,
+    objectPosition: patch.objectPosition || patch.object_position || defaultEntry.objectPosition,
+    objectFit: (patch.objectFit || patch.object_fit) === 'contain' ? 'contain' : defaultEntry.objectFit,
+    brightness: Number.isFinite(Number(patch.brightness)) ? Number(patch.brightness) : defaultEntry.brightness,
+    overlayOpacity: Number.isFinite(Number(patch.overlayOpacity ?? patch.overlay_opacity))
+      ? Number(patch.overlayOpacity ?? patch.overlay_opacity)
+      : defaultEntry.overlayOpacity,
+    updatedBy: isCustomOverride ? patch.updatedBy || patch.updated_by || defaultEntry.updatedBy : defaultEntry.updatedBy,
+    updatedAt: isCustomOverride ? patch.updatedAt || patch.updated_at || defaultEntry.updatedAt : defaultEntry.updatedAt,
+  };
+}
+
 /**
  * Builds the canonical catalog of all website images discovered across the codebase.
  */
@@ -76,8 +163,8 @@ export function buildDefaultImageCatalog(): Record<string, ManagedImageEntry> {
       id: 'hero.background',
       name: 'Main Hero Background (Dashashwamedh Ghat)',
       section: 'Hero Section',
-      url: getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg'),
-      defaultUrl: getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg'),
+      url: IMAGES.heroVaranasiDashashwamedh,
+      defaultUrl: IMAGES.heroVaranasiDashashwamedh,
       previousUrl: null,
       sourceType: 'default',
       altText: 'Dashashwamedh Ghat & River Ganga in Varanasi, India',
@@ -93,10 +180,10 @@ export function buildDefaultImageCatalog(): Record<string, ManagedImageEntry> {
     },
     {
       id: 'home.sunrise_vista',
-      name: 'Varanasi Sunrise Vista',
+      name: 'Varanasi Ghats Panoramic Vista',
       section: 'Home Page',
-      url: IMAGES.heroGhatSunrise,
-      defaultUrl: IMAGES.heroGhatSunrise,
+      url: IMAGES.varanasiGhatsPanorama,
+      defaultUrl: IMAGES.varanasiGhatsPanorama,
       previousUrl: null,
       sourceType: 'default',
       altText: 'Sunrise over the Ganges ghats in Varanasi',
@@ -205,11 +292,98 @@ export function buildDefaultImageCatalog(): Record<string, ManagedImageEntry> {
       updatedBy: 'System Default',
       updatedAt: now,
     },
+    {
+      id: 'packages.pkg-varanasi-heritage',
+      name: 'Package: Kashi Heritage & Vedic Awakening',
+      section: 'Packages',
+      url: IMAGES.heroVaranasiDashashwamedh,
+      defaultUrl: IMAGES.heroVaranasiDashashwamedh,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: 'Dashashwamedh Ghat riverfront in Varanasi for Kashi Heritage package',
+      title: 'Kashi Heritage & Vedic Awakening',
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/packages', '/packages/pkg-varanasi-heritage'],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    },
+    {
+      id: 'packages.pkg-jaipur-royalty',
+      name: 'Package: Jaipur Royal Palaces & Pink City Heritage',
+      section: 'Packages',
+      url: IMAGES.amberFort,
+      defaultUrl: IMAGES.amberFort,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: 'Amber Fort in Jaipur overlooking Maota Lake',
+      title: 'Jaipur Royal Palaces & Pink City Heritage',
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/packages', '/packages/pkg-jaipur-royalty'],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    },
+    {
+      id: 'packages.pkg-varanasi-evening-aarti',
+      name: 'Package: Varanasi Ghats & Evening Ganga Aarti',
+      section: 'Packages',
+      url: IMAGES.gangaAartiEvening,
+      defaultUrl: IMAGES.gangaAartiEvening,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: 'Evening Ganga Maha Aarti priests with multi-tiered brass lamps in Varanasi',
+      title: 'Varanasi Ghats & Evening Ganga Aarti',
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/packages', '/packages/pkg-varanasi-evening-aarti'],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    },
+    {
+      id: 'packages.pkg-jaipur-pinkcity-custom',
+      name: 'Package: Pink City Food & Custom Walk',
+      section: 'Packages',
+      url: IMAGES.johariBazaar,
+      defaultUrl: IMAGES.johariBazaar,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: 'Pink facades of Johari Bazaar in Jaipur walled city',
+      title: 'Pink City Food & Custom Walk',
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/packages', '/packages/pkg-jaipur-pinkcity-custom'],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    },
   ];
 
   // Auto-discover all Destinations (Varanasi & Jaipur)
   for (const dest of DESTINATIONS_DATA) {
-    const isJaipur = dest.location.toLowerCase().includes('jaipur') || dest.id.includes('jaipur') || dest.id === 'hawa-mahal' || dest.id === 'amber-fort' || dest.id === 'albert-hall-museum';
+    const isJaipur =
+      dest.location.toLowerCase().includes('jaipur') ||
+      dest.id.includes('jaipur') ||
+      dest.id === 'hawa-mahal' ||
+      dest.id === 'amber-fort' ||
+      dest.id === 'albert-hall-museum' ||
+      dest.id === 'jal-mahal' ||
+      dest.id === 'patrika-gate' ||
+      dest.id === 'johari-bazaar' ||
+      dest.id === 'bapu-bazaar' ||
+      dest.id === 'rajasthani-cuisine' ||
+      dest.id === 'rajasthani-handicrafts';
     const section: ImageSection = isJaipur ? 'Jaipur Pages' : 'Varanasi Pages';
     entries.push({
       id: `destinations.${dest.id}`,
@@ -226,7 +400,7 @@ export function buildDefaultImageCatalog(): Record<string, ManagedImageEntry> {
       brightness: 1.0,
       overlayOpacity: 0,
       isHero: false,
-      usagePaths: ['/', '/destinations', `/destinations/${dest.id}`],
+      usagePaths: ['/', '/destinations', `/destinations/${dest.id}`, isJaipur ? '/destinations/jaipur' : '/destinations/varanasi'],
       updatedBy: 'System Default',
       updatedAt: now,
     });
@@ -273,6 +447,52 @@ export function buildDefaultImageCatalog(): Record<string, ManagedImageEntry> {
       overlayOpacity: 0,
       isHero: false,
       usagePaths: ['/', '/experiences'],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    });
+  }
+
+  // Auto-discover all Cultural Events & Festivals
+  for (const evt of EVENTS_DATA) {
+    entries.push({
+      id: `events.${evt.id}`,
+      name: `${evt.titleEn} (${evt.city})`,
+      section: 'Events & Festivals',
+      url: evt.coverImage,
+      defaultUrl: evt.coverImage,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: `${evt.titleEn} — ${evt.city}`,
+      title: evt.titleEn,
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/events', `/events/${evt.slug}`],
+      updatedBy: 'System Default',
+      updatedAt: now,
+    });
+  }
+
+  // Auto-discover all Travel Guides & Articles
+  for (const guide of TRAVEL_GUIDES_DATA) {
+    entries.push({
+      id: `guides.${guide.slug}`,
+      name: `Guide: ${guide.title}`,
+      section: 'Blog / Articles',
+      url: guide.coverImage,
+      defaultUrl: guide.coverImage,
+      previousUrl: null,
+      sourceType: 'default',
+      altText: guide.imageAlt || guide.title,
+      title: guide.title,
+      objectPosition: 'center center',
+      objectFit: 'cover',
+      brightness: 1.0,
+      overlayOpacity: 0,
+      isHero: false,
+      usagePaths: ['/travel-guides', `/travel-guides/${guide.slug}`],
       updatedBy: 'System Default',
       updatedAt: now,
     });
@@ -336,6 +556,9 @@ export function validateExternalImageUrl(rawUrl: string): { valid: boolean; norm
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) {
     return { valid: false, error: 'Image URL cannot be empty.' };
+  }
+  if ((trimmed.startsWith('/images/') || trimmed.startsWith('images/')) && !trimmed.includes('..')) {
+    return { valid: true, normalizedUrl: getAssetUrl(trimmed.replace(/^\/+/, '')) };
   }
   try {
     const parsed = new URL(trimmed);
@@ -454,14 +677,14 @@ export async function validateAndOptimizeImageFile(
 export async function loadManagedImages(): Promise<Record<string, ManagedImageEntry>> {
   const catalog = buildDefaultImageCatalog();
 
-  // 1. Merge local cache immediately
+  // 1. Merge local cache immediately (preserving custom overrides while never letting stale defaults win)
   try {
     const raw = localStorage.getItem(STORAGE_IMAGES_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, Partial<ManagedImageEntry>>;
       for (const [id, patch] of Object.entries(parsed)) {
         if (catalog[id]) {
-          catalog[id] = { ...catalog[id], ...patch };
+          catalog[id] = mergeManagedImagePatch(catalog[id], patch);
         }
       }
     }
@@ -476,20 +699,7 @@ export async function loadManagedImages(): Promise<Record<string, ManagedImageEn
       if (!error && Array.isArray(data)) {
         for (const row of data) {
           if (catalog[row.id]) {
-            catalog[row.id] = {
-              ...catalog[row.id],
-              url: row.url || catalog[row.id].url,
-              previousUrl: row.previous_url || null,
-              sourceType: row.source_type || catalog[row.id].sourceType,
-              altText: row.alt_text ?? catalog[row.id].altText,
-              title: row.title ?? catalog[row.id].title,
-              objectPosition: row.object_position || catalog[row.id].objectPosition,
-              objectFit: row.object_fit === 'contain' ? 'contain' : 'cover',
-              brightness: Number(row.brightness ?? catalog[row.id].brightness),
-              overlayOpacity: Number(row.overlay_opacity ?? catalog[row.id].overlayOpacity),
-              updatedBy: row.updated_by || catalog[row.id].updatedBy,
-              updatedAt: row.updated_at || catalog[row.id].updatedAt,
-            };
+            catalog[row.id] = mergeManagedImagePatch(catalog[row.id], row);
           }
         }
         persistManagedImagesLocally(catalog);
@@ -507,21 +717,9 @@ export async function loadManagedImages(): Promise<Record<string, ManagedImageEn
       if (json.success && Array.isArray(json.images)) {
         for (const row of json.images) {
           if (catalog[row.id]) {
-            const resolvedUrl = row.url.startsWith('/uploads/') ? `${API_BASE}${row.url}` : row.url;
-            catalog[row.id] = {
-              ...catalog[row.id],
-              url: resolvedUrl,
-              previousUrl: row.previous_url || null,
-              sourceType: row.source_type || catalog[row.id].sourceType,
-              altText: row.alt_text ?? catalog[row.id].altText,
-              title: row.title ?? catalog[row.id].title,
-              objectPosition: row.object_position || catalog[row.id].objectPosition,
-              objectFit: row.object_fit === 'contain' ? 'contain' : 'cover',
-              brightness: Number(row.brightness ?? catalog[row.id].brightness),
-              overlayOpacity: Number(row.overlay_opacity ?? catalog[row.id].overlayOpacity),
-              updatedBy: row.updated_by || catalog[row.id].updatedBy,
-              updatedAt: row.updated_at || catalog[row.id].updatedAt,
-            };
+            catalog[row.id] = mergeManagedImagePatch(catalog[row.id], row, (rawUrl) =>
+              rawUrl.startsWith('/uploads/') ? `${API_BASE}${rawUrl}` : rawUrl
+            );
           }
         }
         persistManagedImagesLocally(catalog);
@@ -704,4 +902,63 @@ export async function persistManagedImageUpdate(
   });
 
   return finalEntry;
+}
+
+/**
+ * Resets a managed image back to its own verified default in Supabase and Express API.
+ */
+export async function persistManagedImageReset(
+  defaultEntry: ManagedImageEntry,
+  previousUrl: string | null,
+  adminEmail: string
+): Promise<ManagedImageEntry> {
+  const now = new Date().toISOString();
+  const resetEntry: ManagedImageEntry = {
+    ...defaultEntry,
+    url: defaultEntry.defaultUrl,
+    previousUrl,
+    sourceType: 'default',
+    updatedBy: adminEmail,
+    updatedAt: now,
+  };
+
+  if (isSupabaseConfigured()) {
+    try {
+      await supabase.from('website_images').delete().eq('id', defaultEntry.id);
+      await supabase.from('image_audit_logs').insert([
+        {
+          id: `aud_${Date.now()}`,
+          admin_id: adminEmail,
+          image_id: defaultEntry.id,
+          previous_url: previousUrl,
+          new_url: defaultEntry.defaultUrl,
+          action_type: 'DELETE',
+        },
+      ]);
+    } catch (err) {
+      console.warn('Supabase image reset warning:', err);
+    }
+  }
+
+  const token = localStorage.getItem('tob_api_token');
+  if (token) {
+    try {
+      await fetch(`${API_BASE}/api/images/admin/${encodeURIComponent(defaultEntry.id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Backend optional in static mode
+    }
+  }
+
+  appendImageAuditLog({
+    adminId: adminEmail,
+    imageId: defaultEntry.id,
+    previousUrl,
+    newUrl: defaultEntry.defaultUrl,
+    actionType: 'DELETE',
+  });
+
+  return resetEntry;
 }

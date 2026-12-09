@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Star, MapPin } from 'lucide-react';
 import { TravelBuddy } from '../../types';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const BuddyCard: React.FC<{ buddy: TravelBuddy }> = ({ buddy }) => {
   const { t, language } = useApp();
@@ -22,16 +24,20 @@ export const BuddyCard: React.FC<{ buddy: TravelBuddy }> = ({ buddy }) => {
   const bookUrl = `/book?${queryParams.toString()}`;
   const detailUrl = `/buddies/${buddy.id}${window.location.search}`;
   return (
-    <div className="bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between group motion-gpu">
+    <div className="w-full min-w-0 bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between group motion-gpu">
       {/* Top Details */}
       <div className="p-6 space-y-4">
         <div className="flex items-start gap-4">
-          <div className="relative">
+          <div className="relative shrink-0">
             <img
               src={buddy.avatar}
               alt={buddy.name}
-              className="w-16 h-16 rounded-2xl object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              width="64"
+              height="64"
+              onError={(e) => applyContextualImageFallback(e, { city: buddy.nativeOf, subject: buddy.name, fallbackSrc: IMAGES.buddy1 })}
+              className="w-16 h-16 rounded-2xl object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
             <span
               className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FF5F1F] border-2 border-white flex items-center justify-center text-white shadow-2xs transition-transform duration-300 group-hover:scale-110"

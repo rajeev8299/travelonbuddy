@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { IMAGES } from '../../assets/images';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const JoinBuddyPage: React.FC = () => {
   const { currentUser, buddyApplications, submitBuddyApplication, showToast } = useApp();
@@ -431,7 +432,10 @@ export const JoinBuddyPage: React.FC = () => {
                   <img
                     src={profilePhotoUrl}
                     alt="Applicant preview"
-                    className="w-12 h-12 rounded-xl object-cover border border-[#E8E8E6]"
+                    width="48"
+                    height="48"
+                    onError={(e) => applyContextualImageFallback(e, { city, subject: 'Buddy Applicant', fallbackSrc: IMAGES.buddy1 })}
+                    className="w-12 h-12 rounded-xl object-cover object-top shrink-0 border border-[#E8E8E6]"
                   />
                   <label className="px-3.5 py-2 rounded-xl border border-[#E8E8E6] bg-[#FAFAF8] hover:bg-[#F5F5F3] cursor-pointer font-semibold inline-flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5 text-[#FF5F1F]" />

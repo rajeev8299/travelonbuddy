@@ -16,6 +16,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { getContextualFallbackImage } from '../../assets/images';
 import {
   IMAGE_SECTIONS,
   ManagedImageEntry,
@@ -316,7 +317,7 @@ export const AdminImageManagementPage: React.FC = () => {
                 <span className="text-[11px] font-bold text-charcoal-muted uppercase flex items-center gap-1">
                   <Monitor className="w-3.5 h-3.5" /> Desktop Preview
                 </span>
-                <div className="relative h-52 rounded-2xl overflow-hidden border border-sand-border flex items-center justify-center text-center p-4">
+                <div className="relative w-full aspect-[16/9] min-h-[180px] rounded-2xl overflow-hidden border border-sand-border flex items-center justify-center text-center p-4">
                   <div
                     className="absolute inset-0"
                     style={{
@@ -348,7 +349,7 @@ export const AdminImageManagementPage: React.FC = () => {
                 <span className="text-[11px] font-bold text-charcoal-muted uppercase flex items-center gap-1">
                   <Smartphone className="w-3.5 h-3.5" /> Mobile Preview
                 </span>
-                <div className="relative h-52 max-w-[180px] mx-auto rounded-2xl overflow-hidden border-2 border-river flex items-center justify-center text-center p-3">
+                <div className="relative w-full aspect-[3/4] max-w-[180px] mx-auto rounded-2xl overflow-hidden border-2 border-river flex items-center justify-center text-center p-3">
                   <div
                     className="absolute inset-0"
                     style={{
@@ -490,15 +491,37 @@ export const AdminImageManagementPage: React.FC = () => {
                 <tr key={entry.id} className="hover:bg-sand/20">
                   <td className="p-3.5">
                     <img
-                      src={entry.url}
+                      src={entry.url || entry.defaultUrl}
                       alt={entry.altText || entry.name}
-                      className="w-16 h-12 rounded-lg object-cover border border-sand-border bg-sand"
+                      onError={(e) => {
+                        const imgEl = e.currentTarget;
+                        if (imgEl.dataset.fallbackApplied) return;
+                        imgEl.dataset.fallbackApplied = '1';
+                        imgEl.src = getContextualFallbackImage({
+                          city: entry.section.includes('Jaipur') ? 'Jaipur' : 'Varanasi',
+                          subject: entry.name,
+                          fallbackSrc: entry.defaultUrl,
+                        });
+                      }}
+                      className="w-16 aspect-[4/3] rounded-lg object-cover shrink-0 border border-sand-border bg-sand"
                       loading="lazy"
                     />
                   </td>
                   <td className="p-3.5">
                     <span className="font-bold text-river block">{entry.name}</span>
-                    <span className="text-[10px] font-mono text-charcoal-muted">{entry.id}</span>
+                    <span className="text-[10px] font-mono text-charcoal-muted block">{entry.id}</span>
+                    {entry.usagePaths.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {entry.usagePaths.slice(0, 3).map((usagePath) => (
+                          <span
+                            key={usagePath}
+                            className="px-1.5 py-0.5 rounded bg-sand/70 text-[10px] text-charcoal-light"
+                          >
+                            {usagePath}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td className="p-3.5">
                     <span className="px-2.5 py-1 rounded-full bg-ivory border border-sand-border text-[11px] font-semibold text-river whitespace-nowrap">
@@ -674,10 +697,20 @@ export const AdminImageManagementPage: React.FC = () => {
             </div>
 
             {/* Live Image Preview */}
-            <div className="rounded-2xl overflow-hidden border border-sand-border bg-sand/40 h-52 flex items-center justify-center">
+            <div className="w-full min-w-0 rounded-2xl overflow-hidden border border-sand-border bg-sand/40 aspect-[16/9] flex items-center justify-center">
               <img
-                src={pendingUrl}
+                src={pendingUrl || editingImage.defaultUrl}
                 alt={altText || editingImage.name}
+                onError={(e) => {
+                  const imgEl = e.currentTarget;
+                  if (imgEl.dataset.fallbackApplied) return;
+                  imgEl.dataset.fallbackApplied = '1';
+                  imgEl.src = getContextualFallbackImage({
+                    city: editingImage.section.includes('Jaipur') ? 'Jaipur' : 'Varanasi',
+                    subject: editingImage.name,
+                    fallbackSrc: editingImage.defaultUrl,
+                  });
+                }}
                 style={{ objectPosition, objectFit, filter: `brightness(${brightness})` }}
                 className="w-full h-full"
               />
@@ -730,7 +763,7 @@ export const AdminImageManagementPage: React.FC = () => {
                       setPendingUploadDataUrl(undefined);
                       setConfirmReplaceOpen(false);
                     }}
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://images.unsplash.com/... or /images/..."
                     className="flex-1 p-2.5 rounded-xl border border-sand-border focus:outline-none focus:border-saffron font-mono"
                   />
                   <button

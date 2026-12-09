@@ -6,11 +6,16 @@ import { DestinationCard } from '../../components/destinations/DestinationCard';
 import { TravelBookingSearchBar } from '../../components/common/TravelBookingSearchBar';
 import { HomeEventsSection } from '../../components/events/HomeEventsSection';
 import { TESTIMONIALS_DATA } from '../../data/mockData';
-import { getAssetUrl } from '../../utils/assetHelper';
+import { IMAGES, getContextualFallbackImage } from '../../assets/images';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const HomePage: React.FC = () => {
   const { destinations, buddies, experiences, packages, t, language, getManagedImage } = useApp();
-  const heroBg = getManagedImage('hero.background', getAssetUrl('images/places/dashashwamedh-ghat-varanasi.jpg'));
+  const heroBg = getManagedImage('hero.background', IMAGES.heroVaranasiDashashwamedh);
+  const [heroSrc, setHeroSrc] = React.useState(heroBg.url);
+  React.useEffect(() => {
+    setHeroSrc(heroBg.url);
+  }, [heroBg.url]);
   const previewPackages = packages.filter((p) => p.status === 'Published').slice(0, 3);
   const approvedBuddies = buddies.filter((b) => b.status === 'Approved').slice(0, 3);
 
@@ -21,16 +26,25 @@ export const HomePage: React.FC = () => {
         className="relative w-full pt-[6.5rem] sm:pt-[8rem] lg:pt-[9rem] pb-[7.5rem] sm:pb-[9.25rem] lg:pb-[10.25rem] flex flex-col justify-center text-center overflow-hidden animate-fade-in border-b border-[#E8E8E6]"
       >
         {/* Dynamic Managed Hero Background Image */}
-        <div
-          className="absolute inset-0 pointer-events-none"
+        <img
+          src={heroSrc}
+          alt={heroBg.altText || 'Dashashwamedh Ghat riverfront in Varanasi, India'}
+          width="1920"
+          height="1080"
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          onError={() => {
+            if (heroSrc !== IMAGES.heroVaranasiDashashwamedh) {
+              setHeroSrc(IMAGES.heroVaranasiDashashwamedh);
+            }
+          }}
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
           style={{
-            backgroundImage: `url("${heroBg.url}")`,
-            backgroundSize: heroBg.objectFit === 'contain' ? 'contain' : 'cover',
-            backgroundPosition: heroBg.objectPosition || 'center 58%',
-            backgroundRepeat: 'no-repeat',
+            objectFit: heroBg.objectFit === 'contain' ? 'contain' : 'cover',
+            objectPosition: heroBg.objectPosition || 'center 58%',
             filter: `brightness(${heroBg.brightness ?? 1})`,
           }}
-          aria-hidden="true"
         />
 
         {/* Subtle Dark Scrim — Slightly dims photo while keeping river & ghats sharp and natural */}
@@ -284,7 +298,7 @@ export const HomePage: React.FC = () => {
           {approvedBuddies.map((buddy) => (
             <div
               key={buddy.id}
-              className="bg-white rounded-3xl p-7 border border-[#E8E8E6] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] hover:border-[#D2D2D7] transition-all duration-300 flex flex-col justify-between"
+              className="w-full min-w-0 bg-white rounded-3xl p-7 border border-[#E8E8E6] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] hover:border-[#D2D2D7] transition-all duration-300 flex flex-col justify-between"
             >
               <div className="space-y-5">
                 {/* Avatar & Header */}
@@ -296,7 +310,8 @@ export const HomePage: React.FC = () => {
                     height="64"
                     loading="lazy"
                     decoding="async"
-                    className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                    onError={(e) => applyContextualImageFallback(e, { city: buddy.nativeOf, subject: buddy.name, fallbackSrc: IMAGES.buddy1 })}
+                    className="w-16 h-16 rounded-2xl object-cover object-top shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
@@ -393,10 +408,10 @@ export const HomePage: React.FC = () => {
             {experiences.slice(0, 6).map((exp) => (
               <div
                 key={exp.id}
-                className="group flex flex-col justify-between rounded-2xl overflow-hidden bg-[#FAFAF8] border border-[#E8E8E6] p-5 hover:border-[#D2D2D7] hover:shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300"
+                className="w-full min-w-0 group flex flex-col justify-between rounded-2xl overflow-hidden bg-[#FAFAF8] border border-[#E8E8E6] p-5 hover:border-[#D2D2D7] hover:shadow-[0_4px_16px_rgba(0,0,0,0.03)] transition-all duration-300"
               >
                 <div className="space-y-4">
-                  <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#F5F5F3] relative">
+                  <div className="w-full min-w-0 aspect-[16/10] rounded-xl overflow-hidden bg-[#F5F5F3] relative">
                     <img
                       src={exp.coverImage}
                       alt={exp.title}
@@ -404,7 +419,12 @@ export const HomePage: React.FC = () => {
                       decoding="async"
                       width="500"
                       height="312"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => applyContextualImageFallback(e, {
+                        category: exp.category,
+                        subject: exp.title,
+                        fallbackSrc: getContextualFallbackImage({ category: exp.category, subject: exp.title }),
+                      })}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[11px] font-semibold text-[#1D1D1F] px-2.5 py-1 rounded-full shadow-2xs">
                       {exp.category}

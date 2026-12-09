@@ -13,6 +13,8 @@ import {
   Phone,
   Mail,
 } from 'lucide-react';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const TravelerRequestDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -99,7 +101,10 @@ export const TravelerRequestDetailPage: React.FC = () => {
                 <img
                   src={assignedBuddy.avatar}
                   alt={assignedBuddy.name}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-sand"
+                  width="56"
+                  height="56"
+                  onError={(e) => applyContextualImageFallback(e, { city: assignedBuddy.nativeOf, subject: assignedBuddy.name, fallbackSrc: IMAGES.buddy1 })}
+                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0 border-2 border-sand"
                 />
                 <div>
                   <h4 className="font-serif font-bold text-river">{assignedBuddy.name}</h4>

@@ -18,6 +18,8 @@ export const DestinationsPage: React.FC = () => {
     'Famous Ghats': { en: 'Famous Ghats', hi: 'प्रसिद्ध घाट' },
     'Temples': { en: 'Temples', hi: 'मंदिर' },
     'Heritage': { en: 'Heritage', hi: 'विरासत' },
+    'Local Markets': { en: 'Local Markets', hi: 'स्थानीय बाज़ार' },
+    'Cultural Experiences': { en: 'Cultural Experiences', hi: 'सांस्कृतिक अनुभव' },
     'Banarasi Food': { en: 'Banarasi Food', hi: 'बनारसी खानपान' },
     'Banarasi Sarees': { en: 'Banarasi Sarees', hi: 'बनारसी साड़ियाँ' },
     'Nearby Attractions': { en: 'Nearby Attractions', hi: 'निकटवर्ती आकर्षण' },

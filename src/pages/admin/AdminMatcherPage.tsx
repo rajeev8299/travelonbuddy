@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Sparkles, ArrowRight, CheckCircle2, Star, ShieldCheck, Languages } from 'lucide-react';
 import { TravelBuddy } from '../../types';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const AdminMatcherPage: React.FC = () => {
   const { buddies, requests, updateRequestStatus, showToast } = useApp();
@@ -122,7 +124,11 @@ export const AdminMatcherPage: React.FC = () => {
                     <img
                       src={buddy.avatar}
                       alt={buddy.name}
-                      className="w-12 h-12 rounded-xl object-cover border border-sand"
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                      onError={(e) => applyContextualImageFallback(e, { city: buddy.nativeOf, subject: buddy.name, fallbackSrc: IMAGES.buddy1 })}
+                      className="w-12 h-12 rounded-xl object-cover object-top shrink-0 border border-sand"
                     />
                     <div>
                       <h4 className="font-serif font-bold text-river">{buddy.name}</h4>

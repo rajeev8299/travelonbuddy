@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react';
 import { TRAVEL_GUIDES_DATA } from '../../data/travelGuidesData';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const TravelGuidesPage: React.FC<{ filterCity?: 'Varanasi' | 'Jaipur' }> = ({ filterCity }) => {
   const { slug } = useParams<{ slug?: string }>();
-  const { language } = useApp();
+  const { language, getManagedImage } = useApp();
 
   // Check if slug is a city filter (/travel-guides/varanasi or /travel-guides/jaipur)
   const resolvedCityFilter: 'Varanasi' | 'Jaipur' | undefined =
@@ -53,11 +54,18 @@ export const TravelGuidesPage: React.FC<{ filterCity?: 'Varanasi' | 'Jaipur' }> 
             <p className="text-base text-[#6E6E73] leading-relaxed">{article.excerpt}</p>
           </header>
 
-          <div className="rounded-3xl overflow-hidden border border-[#E8E8E6] bg-white">
+          <div className="w-full min-w-0 aspect-[16/9] rounded-3xl overflow-hidden border border-[#E8E8E6] bg-white">
             <img
-              src={article.coverImage}
+              src={getManagedImage(`guides.${article.slug}`, article.coverImage).url}
               alt={article.imageAlt}
-              className="w-full h-72 sm:h-96 object-cover"
+              width="1200"
+              height="675"
+              decoding="async"
+              onError={(e) => applyContextualImageFallback(e, {
+                city: article.city,
+                subject: article.title,
+              })}
+              className="w-full h-full object-cover object-center"
             />
           </div>
 
@@ -153,14 +161,23 @@ export const TravelGuidesPage: React.FC<{ filterCity?: 'Varanasi' | 'Jaipur' }> 
             <Link
               key={guide.slug}
               to={`/travel-guides/${guide.slug}`}
-              className="bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden hover-lift flex flex-col"
+              className="w-full min-w-0 bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden hover-lift flex flex-col"
             >
-              <img
-                src={guide.coverImage}
-                alt={guide.imageAlt}
-                className="w-full h-52 object-cover"
-                loading="lazy"
-              />
+              <div className="aspect-[16/10] w-full min-w-0 overflow-hidden bg-[#F5F5F3]">
+                <img
+                  src={getManagedImage(`guides.${guide.slug}`, guide.coverImage).url}
+                  alt={guide.imageAlt}
+                  width="600"
+                  height="375"
+                  onError={(e) => applyContextualImageFallback(e, {
+                    city: guide.city,
+                    subject: guide.title,
+                  })}
+                  className="w-full h-full object-cover object-center"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
               <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF5F1F]">

@@ -2,6 +2,8 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock, MapPin, Users, CheckCircle2, Info } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const PackageDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -56,11 +58,19 @@ export const PackageDetailPage: React.FC = () => {
 
       {/* Hero Header */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div className="lg:col-span-7 rounded-3xl overflow-hidden border border-[#E8E8E6] bg-[#F5F5F3] aspect-[16/10]">
+        <div className="lg:col-span-7 w-full min-w-0 rounded-3xl overflow-hidden border border-[#E8E8E6] bg-[#F5F5F3] aspect-[16/10]">
           <img
             src={pkg.coverImage}
             alt={title}
-            className="w-full h-full object-cover"
+            width="1000"
+            height="625"
+            decoding="async"
+            onError={(e) => applyContextualImageFallback(e, {
+              city: pkg.city,
+              category: pkg.category,
+              subject: pkg.titleEn,
+            })}
+            className="w-full h-full object-cover object-center"
           />
         </div>
 
@@ -160,7 +170,16 @@ export const PackageDetailPage: React.FC = () => {
                 <img
                   src={b.avatar}
                   alt={b.name}
-                  className="w-14 h-14 rounded-2xl object-cover shrink-0"
+                  width="56"
+                  height="56"
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => applyContextualImageFallback(e, {
+                    city: b.nativeOf,
+                    subject: b.name,
+                    fallbackSrc: IMAGES.buddy1,
+                  })}
+                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0"
                 />
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#1D1D1F] truncate">{b.name}</p>

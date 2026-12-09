@@ -484,7 +484,7 @@ export function initDatabase() {
       6,
       JSON.stringify(['Private verified scholar companion', 'Subah-e-Banaras morning boat', 'Corridor guidance', 'Dashashwamedh Aarti seating']),
       JSON.stringify(['सत्यापित विद्वान साथी', 'प्रातः नौका विहार', 'विश्वनाथ धाम दर्शन सहायता', 'दशाश्वमेध आरती दर्शन']),
-      'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+      'images/places/dashashwamedh-ghat-varanasi.jpg',
       'Published'
     );
     insertPkg.run(
@@ -500,7 +500,7 @@ export function initDatabase() {
       5,
       JSON.stringify(['Certified Jaipur heritage buddy', 'Amber Fort storytelling', 'Bazaar food tastings', 'Photography coordination']),
       JSON.stringify(['प्रमाणित हेरिटेज बडी', 'आमेर किला इतिहास संवाद', 'बाजार खानपान अनुभव', 'फोटोग्राफी समन्वय']),
-      'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80',
+      'images/places/amber-fort-jaipur.webp',
       'Published'
     );
     insertPkg.run(
@@ -516,7 +516,7 @@ export function initDatabase() {
       5,
       JSON.stringify(['Verified local companion', 'Guided ghat walk', 'Ganga Aarti viewing guidance']),
       JSON.stringify(['सत्यापित स्थानीय साथी', 'घाटों की सैर', 'गंगा आरती दर्शन मार्गदर्शन']),
-      'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80',
+      'images/varanasi/ganga-maha-aarti-varanasi.webp',
       'Published'
     );
     insertPkg.run(
@@ -532,7 +532,7 @@ export function initDatabase() {
       4,
       JSON.stringify(['Custom itinerary planning', 'Verified Jaipur companion', 'Bazaar navigation & food stops']),
       JSON.stringify(['कस्टम यात्रा योजना', 'सत्यापित जयपुर साथी', 'बाजार एवं खान-पान मार्गदर्शन']),
-      'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+      'images/jaipur/johari-bazaar-jaipur.webp',
       'Published'
     );
   }

@@ -21,6 +21,8 @@ import {
   Compass,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const TravelerProfileSettingsPages: React.FC<{
   type: 'profile' | 'notifications' | 'history' | 'support' | 'settings' | 'saved' | 'payments' | 'trips';
@@ -239,7 +241,15 @@ export const TravelerProfileSettingsPages: React.FC<{
             {savedBuddiesList.map((b) => (
               <div key={b.id} className="bg-white p-5 rounded-2xl border border-sand-border shadow-xs space-y-3">
                 <div className="flex items-center gap-3">
-                  <img src={b.avatar} alt={b.name} className="w-12 h-12 rounded-xl object-cover" />
+                  <img
+                    src={b.avatar}
+                    alt={b.name}
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    onError={(e) => applyContextualImageFallback(e, { city: b.nativeOf, subject: b.name, fallbackSrc: IMAGES.buddy1 })}
+                    className="w-12 h-12 rounded-xl object-cover object-top shrink-0"
+                  />
                   <div>
                     <h4 className="font-bold text-sm text-river">{b.name}</h4>
                     <span className="text-[11px] text-charcoal-muted block">{b.title}</span>

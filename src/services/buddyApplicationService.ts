@@ -1,3 +1,5 @@
+import { IMAGES } from '../assets/images';
+
 export type BuddyApplicationStatusType =
   | 'Pending'
   | 'Under Review'
@@ -44,7 +46,7 @@ const DEFAULT_SEED_APPLICATIONS: BuddyApplicationRecord[] = [
     fullName: 'Manavendra Nath Pandey',
     email: 'manavendra.pandey@example.com',
     phone: '+91 94152 11890',
-    profilePhotoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=85',
+    profilePhotoUrl: IMAGES.buddy5,
     city: 'Varanasi',
     address: 'Bhelupur, Near Assi Road, Varanasi, Uttar Pradesh 221005',
     dateOfBirth: '1994-05-14',

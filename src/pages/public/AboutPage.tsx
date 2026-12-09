@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Compass, CheckCircle2, Shield, HeartHandshake, ArrowRight } from 'lucide-react';
 import { IMAGES } from '../../assets/images';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const AboutPage: React.FC = () => {
   const { getManagedImage } = useApp();
@@ -24,13 +25,22 @@ export const AboutPage: React.FC = () => {
 
       {/* Grid: Imagery and Mission */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <div className="rounded-3xl overflow-hidden shadow-xl border-4 border-white">
+        <div className="w-full min-w-0 rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[4/3] bg-sand">
           <img
             src={aboutImg.url}
-            alt={aboutImg.altText || 'Varanasi heritage lifestyle and culture'}
+            alt={aboutImg.altText || 'Subah-e-Banaras morning rituals on the ghats of Varanasi'}
             title={aboutImg.title || undefined}
+            width="1200"
+            height="900"
+            loading="eager"
+            decoding="async"
+            onError={(e) => applyContextualImageFallback(e, {
+              city: 'Varanasi',
+              subject: 'Subah-e-Banaras',
+              fallbackSrc: IMAGES.subahEBanaras,
+            })}
             style={{ objectPosition: aboutImg.objectPosition, objectFit: aboutImg.objectFit }}
-            className="w-full h-auto"
+            className="w-full h-full object-cover"
           />
         </div>
 

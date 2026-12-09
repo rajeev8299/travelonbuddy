@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { ArrowRight, Clock, Check } from 'lucide-react';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const ExperiencesPage: React.FC = () => {
   const { experiences, t, language } = useApp();
@@ -82,13 +83,21 @@ export const ExperiencesPage: React.FC = () => {
           return (
             <div
               key={exp.id}
-              className="bg-white rounded-2xl overflow-hidden border border-sand-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+              className="w-full min-w-0 bg-white rounded-2xl overflow-hidden border border-sand-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-sand">
+              <div className="relative w-full min-w-0 aspect-[16/10] overflow-hidden bg-sand">
                 <img
                   src={exp.coverImage}
                   alt={exp.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  width="600"
+                  height="375"
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => applyContextualImageFallback(e, {
+                    category: exp.category,
+                    subject: exp.title,
+                  })}
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                 />
                 {exp.badge && (
                   <span className="absolute top-3 left-3 bg-saffron text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">

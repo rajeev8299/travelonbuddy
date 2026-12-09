@@ -14,6 +14,7 @@ import { useApp } from '../../context/AppContext';
 import { TravelBuddy } from '../../types';
 import { BuddyApplicationRecord, BuddyApplicationStatusType } from '../../services/buddyApplicationService';
 import { IMAGES } from '../../assets/images';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 export const AdminBuddyManagementSection: React.FC<{ initialTab?: 'all' | 'pending' | 'approved' | 'rejected' }> = ({
   initialTab = 'all',
@@ -238,7 +239,10 @@ export const AdminBuddyManagementSection: React.FC<{ initialTab?: 'all' | 'pendi
                     <img
                       src={app.profilePhotoUrl || IMAGES.buddy1}
                       alt={app.fullName}
-                      className="w-12 h-12 rounded-2xl object-cover border border-sand-border"
+                      width="48"
+                      height="48"
+                      onError={(e) => applyContextualImageFallback(e, { city: app.city, subject: app.fullName, fallbackSrc: IMAGES.buddy1 })}
+                      className="w-12 h-12 rounded-2xl object-cover object-top shrink-0 border border-sand-border"
                     />
                     <div>
                       <span className="text-[10px] font-mono text-saffron font-bold uppercase">
@@ -316,7 +320,15 @@ export const AdminBuddyManagementSection: React.FC<{ initialTab?: 'all' | 'pendi
                 <tr key={b.id} className="hover:bg-sand/20">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <img src={b.avatar} alt={b.name} className="w-9 h-9 rounded-xl object-cover" />
+                      <img
+                        src={b.avatar}
+                        alt={b.name}
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        onError={(e) => applyContextualImageFallback(e, { city: b.nativeOf, subject: b.name, fallbackSrc: IMAGES.buddy1 })}
+                        className="w-9 h-9 rounded-xl object-cover object-top shrink-0"
+                      />
                       <div>
                         <span className="font-bold text-river block">{b.name}</span>
                         <span className="text-[10px] text-charcoal-muted">{b.title}</span>
@@ -383,7 +395,10 @@ export const AdminBuddyManagementSection: React.FC<{ initialTab?: 'all' | 'pendi
                 <img
                   src={selectedApp.profilePhotoUrl || IMAGES.buddy1}
                   alt={selectedApp.fullName}
-                  className="w-14 h-14 rounded-2xl object-cover border border-sand-border"
+                  width="56"
+                  height="56"
+                  onError={(e) => applyContextualImageFallback(e, { city: selectedApp.city, subject: selectedApp.fullName, fallbackSrc: IMAGES.buddy1 })}
+                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0 border border-sand-border"
                 />
                 <div>
                   <h3 className="font-serif text-xl font-bold text-river">{selectedApp.fullName}</h3>
@@ -417,7 +432,7 @@ export const AdminBuddyManagementSection: React.FC<{ initialTab?: 'all' | 'pendi
                 <img
                   src={selectedApp.docPrivateDataUrl}
                   alt="Private identity document"
-                  className="max-h-56 rounded-xl border border-sand-border object-contain"
+                  className="w-full h-auto max-h-64 rounded-xl border border-sand-border object-contain"
                 />
               ) : (
                 <p className="text-charcoal-muted">

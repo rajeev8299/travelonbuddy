@@ -1,19 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowUpRight, Clock } from 'lucide-react';
 import { Destination } from '../../types';
 import { useApp } from '../../context/AppContext';
+import { getContextualFallbackImage } from '../../assets/images';
 
 export const DestinationCard: React.FC<{ destination: Destination }> = ({ destination }) => {
   const { t } = useApp();
+  const [imgSrc, setImgSrc] = useState(destination.coverImage);
   const [imageLoaded, setImageLoaded] = useState(false);
 
+  useEffect(() => {
+    setImgSrc(destination.coverImage);
+    setImageLoaded(false);
+  }, [destination.coverImage]);
+
+  const handleImageError = () => {
+    const fallback = getContextualFallbackImage({
+      city: destination.location,
+      category: destination.category,
+      subject: destination.name,
+    });
+    if (imgSrc !== fallback) {
+      setImgSrc(fallback);
+    } else {
+      setImageLoaded(true);
+    }
+  };
+
   return (
-    <article className="group relative bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.08)] flex flex-col justify-between motion-gpu">
+    <article className="group relative w-full min-w-0 bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.08)] flex flex-col justify-between motion-gpu">
       {/* Editorial Image Canvas with Skeleton Placeholder */}
       <Link
         to={`/destinations/${destination.id}`}
-        className="relative aspect-[16/11] w-full overflow-hidden bg-[#F5F5F3] block"
+        className="relative aspect-[16/11] w-full min-w-0 overflow-hidden bg-[#F5F5F3] block"
       >
         {/* Skeleton shimmer layer preventing layout shift */}
         <div
@@ -22,14 +42,15 @@ export const DestinationCard: React.FC<{ destination: Destination }> = ({ destin
         />
 
         <img
-          src={destination.coverImage}
+          src={imgSrc}
           alt={destination.name}
           width="600"
           height="412"
           loading="lazy"
           decoding="async"
           onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-cover group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${imageLoaded ? 'opacity-100' : 'opacity-0'
+          onError={handleImageError}
+          className={`w-full h-full object-cover object-center group-hover:scale-[1.045] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
         />
         {/* Subtle cinematic gradient strictly for text and badge contrast */}

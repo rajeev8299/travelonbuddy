@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, MapPin, Users, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { TravelPackage } from '../../types';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 
 type CategoryFilter =
   | 'All'
@@ -138,16 +139,23 @@ export const PackagesPage: React.FC = () => {
             return (
               <div
                 key={pkg.id}
-                className="bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden shadow-2xs hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] hover:border-[#D2D2D7] transition-all duration-300 flex flex-col justify-between group"
+                className="w-full min-w-0 bg-white rounded-3xl border border-[#E8E8E6] overflow-hidden shadow-2xs hover:shadow-[0_12px_32px_rgba(0,0,0,0.05)] hover:border-[#D2D2D7] transition-all duration-300 flex flex-col justify-between group"
               >
                 <div>
-                  <div className="aspect-[16/10] bg-[#F5F5F3] overflow-hidden relative">
+                  <div className="w-full min-w-0 aspect-[16/10] bg-[#F5F5F3] overflow-hidden relative">
                     <img
                       src={pkg.coverImage}
                       alt={title}
+                      width="600"
+                      height="375"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => applyContextualImageFallback(e, {
+                        city: pkg.city,
+                        category: pkg.category,
+                        subject: pkg.titleEn,
+                      })}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[11px] font-semibold text-[#1D1D1F] shadow-2xs">
                       <MapPin className="w-3 h-3 text-[#FF5F1F]" />

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, Link, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 import {
   ShieldCheck,
   Star,
@@ -62,7 +64,15 @@ export const BuddyDetailPage: React.FC = () => {
           <img
             src={buddy.avatar}
             alt={buddy.name}
-            className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl object-cover border-4 border-[#F5F5F3] shadow-md"
+            width="176"
+            height="176"
+            decoding="async"
+            onError={(e) => applyContextualImageFallback(e, {
+              city: buddy.nativeOf,
+              subject: buddy.name,
+              fallbackSrc: IMAGES.buddy1,
+            })}
+            className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl object-cover object-top border-4 border-[#F5F5F3] shadow-md"
           />
           {buddy.status === 'Approved' && (
             <span

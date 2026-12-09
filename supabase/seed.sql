@@ -14,7 +14,7 @@ INSERT INTO public.destinations (
   'The southernmost cradle of morning spirituality & youth culture',
   'Famous Ghats',
   'Renowned for Subah-e-Banaras morning yoga, Vedic chants, and vibrant riverside dialogues.',
-  'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1200&q=85',
+  '/images/places/assi-ghat-varanasi.webp',
   'Southern Ghats, Shivala, Varanasi',
   true
 ),
@@ -25,7 +25,7 @@ INSERT INTO public.destinations (
   'The grand epicenter of the mesmerizing evening Ganga Maha Aarti',
   'Famous Ghats',
   'The liveliest and oldest ghat where Lord Brahma performed the ten horse sacrifice according to legend.',
-  'https://images.unsplash.com/photo-1571536802807-30451e3955d8?auto=format&fit=crop&w=1200&q=85',
+  '/images/varanasi/ganga-maha-aarti-varanasi.webp',
   'Central Ghats, Godowlia, Varanasi',
   true
 ),
@@ -36,7 +36,7 @@ INSERT INTO public.destinations (
   'The Golden Temple housing one of the twelve sacred Jyotirlingas',
   'Temples',
   'One of the most sacred Hindu shrines dedicated to Lord Shiva, newly revitalized with majestic riverfront corridors.',
-  'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=85',
+  '/images/places/kashi-vishwanath-dham-varanasi.webp',
   'Vishwanath Gali, Lahori Tola, Varanasi',
   true
 ),
@@ -47,7 +47,7 @@ INSERT INTO public.destinations (
   'Where Lord Buddha preached his first sermon after Enlightenment',
   'Historical & Buddhist Sites',
   'Ancient peaceful deer park sanctuary where Gautama Buddha taught the Four Noble Truths and set the Wheel of Law in motion.',
-  'https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=1200&q=85',
+  '/images/places/sarnath-dhamek-stupa.webp',
   'Sarnath, 10km Northeast of Varanasi',
   true
 ),
@@ -58,7 +58,7 @@ INSERT INTO public.destinations (
   'Iconic 953-window pink sandstone honeycomb facade',
   'Monuments',
   'Built in 1799 by Maharaja Sawai Pratap Singh, allowing royal ladies to observe street festivals through ornate jharokhas.',
-  'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=85',
+  '/images/places/hawa-mahal-jaipur.webp',
   'Hawa Mahal Rd, Badi Choupad, J.D.A. Market, Pink City, Jaipur',
   true
 ),
@@ -69,7 +69,7 @@ INSERT INTO public.destinations (
   'Majestic hilltop citadel showcasing Rajput grandeur and mirror mosaic artistry',
   'Forts & Palaces',
   'Imposing hill fort overlooking Maota Lake, famous for Sheesh Mahal (Mirror Palace) and Rajput regal courtyards.',
-  'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1200&q=85',
+  '/images/places/amber-fort-jaipur.webp',
   'Amer Hilltop, 11km from Central Jaipur',
   true
 )
@@ -88,7 +88,7 @@ INSERT INTO public.travel_buddies (
   'buddy-anand-shukla',
   'Anand Shukla',
   'Vedic Scholar & Temple Heritage Companion',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+  '/images/buddies/anand-shukla.webp',
   'Born in an ancestral home near Assi Ghat, Anand completed his Masters in Ancient Indian History & Sanskrit from BHU. He blends deep spiritual lore with easygoing warmth.',
   ARRAY['Hindi', 'English', 'Sanskrit'],
   ARRAY['Temple Architecture', 'Spiritual Philosophy', 'Ghat History', 'Subah-e-Banaras'],
@@ -98,7 +98,7 @@ INSERT INTO public.travel_buddies (
   'buddy-priya-mishra',
   'Priya Mishra',
   'Cultural Storyteller & Solo Women Traveler Specialist',
-  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
+  '/images/buddies/priya-mishra.webp',
   'Priya is a documentary photographer and Banaras enthusiast passionate about making Kashi safe, accessible, and magical for solo travelers, creative artists, and elderly families.',
   ARRAY['Hindi', 'English', 'Bengali'],
   ARRAY['Street Photography', 'Old City Lanes', 'Women Safe Travel', 'Bengali Tola Lore'],
@@ -108,7 +108,7 @@ INSERT INTO public.travel_buddies (
   'buddy-rohit-varma',
   'Rohit Varma',
   'Culinary Explorer & Silk Weaver Community Insider',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+  '/images/buddies/rohit-varma.webp',
   'Growing up behind Kachori Gali, Rohit knows every hidden sweet vendor, third-generation chaat master, and Madanpura master weaver personally. An incurable food lover.',
   ARRAY['Hindi', 'English'],
   ARRAY['Authentic Food Trails', 'Handloom & Sarees', 'Local Market Bargaining', 'Boatmen Culture'],
@@ -135,7 +135,7 @@ INSERT INTO public.travel_packages (
   'Dawn boat ride along 84 ghats, Kashi Vishwanath Corridor darshan, silk weaving alleyways, and grand evening Maha Aarti.',
   'प्रातः 84 घाटों की नाव यात्रा, काशी विश्वनाथ धाम दर्शन, रेशम बुनकर गलियां और भव्य संध्या महाआरती।',
   2499.00, 6,
-  'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+  '/images/places/dashashwamedh-ghat-varanasi.jpg',
   'Published'
 ),
 (
@@ -148,7 +148,7 @@ INSERT INTO public.travel_packages (
   'Explore Amber Fort ramparts, City Palace royal courtyards, Hawa Mahal architecture, and local Johari bazaar jewelers.',
   'आमेर किला, सिटी पैलेस, हवा महल और जोहरी बाजार की पारंपरिक विरासत का विस्तृत भ्रमण।',
   2699.00, 5,
-  'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80',
+  '/images/places/amber-fort-jaipur.webp',
   'Published'
 )
 ON CONFLICT (id) DO UPDATE SET
@@ -209,7 +209,7 @@ INSERT INTO public.events (
   'अस्सी से राजघाट तक सभी 84 गंगा घाट, वाराणसी',
   'Over one million golden earthen lamps illuminate all 84 riverfront ghats on Kartik Purnima night as deities descend upon Kashi.',
   'कार्तिक पूर्णिमा की रात्रि काशी के सभी 84 घाटों पर 10 लाख से अधिक मिट्टी के दीप प्रज्वलित होते हैं।',
-  'https://images.unsplash.com/photo-1571536802807-30451e3955d8?auto=format&fit=crop&w=1200&q=85',
+  '/images/events/dev-deepawali-varanasi.webp',
   'Uttar Pradesh Tourism & Varanasi District Administration',
   '2026-11-15'
 ),
@@ -225,7 +225,7 @@ INSERT INTO public.events (
   'राजघाट एवं अस्सी घाट, वाराणसी',
   'A five-day annual extravaganza of Indian classical music, dance maestros, water sports, and handicrafts.',
   'भारतीय शास्त्रीय संगीत, नृत्य, नौकायन एवं हस्तशिल्प का पांच दिवसीय भव्य वार्षिक सांस्कृतिक उत्सव।',
-  'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=1200&q=85',
+  '/images/events/ganga-mahotsav-varanasi.webp',
   'Department of Tourism, Uttar Pradesh',
   '2026-11-10'
 )

@@ -36,14 +36,18 @@ import {
 import { db } from '../services/databaseService';
 import { authService } from '../services/authService';
 import { isSupabaseConfigured } from '../services/supabase';
+import { IMAGES, getContextualFallbackImage } from '../assets/images';
+import { getAssetUrl } from '../utils/assetHelper';
 import {
   ManagedImageEntry,
   ImageAuditEntry,
   buildDefaultImageCatalog,
+  mergeManagedImagePatch,
+  isDeprecatedOrStaleUrl,
   loadManagedImages,
   persistManagedImagesLocally,
   persistManagedImageUpdate,
-  appendImageAuditLog,
+  persistManagedImageReset,
 } from '../services/imageManagementService';
 import {
   BuddyApplicationRecord,
@@ -247,7 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const parsed = JSON.parse(cached) as Record<string, Partial<ManagedImageEntry>>;
         for (const [id, patch] of Object.entries(parsed)) {
           if (catalog[id]) {
-            catalog[id] = { ...catalog[id], ...patch };
+            catalog[id] = mergeManagedImagePatch(catalog[id], patch);
           }
         }
       }
@@ -310,12 +314,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   // Events state with localStorage persistence and automated lifecycle calculation
-  const [events, setEvents] = useState<TravelEvent[]>(() => {
+  const [rawEvents, setRawEvents] = useState<TravelEvent[]>(() => {
+    const canonicalById = new Map(EVENTS_DATA.map((e) => [e.id, e]));
     let initialEvents = EVENTS_DATA;
     try {
       const stored = localStorage.getItem('tob_events');
       if (stored) {
-        initialEvents = JSON.parse(stored);
+        const parsed = JSON.parse(stored) as TravelEvent[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          initialEvents = parsed.map((evt) => {
+            const canonical = canonicalById.get(evt.id);
+            const sanitizedCover = isDeprecatedOrStaleUrl(evt.coverImage)
+              ? canonical?.coverImage || getContextualFallbackImage({ city: evt.city, category: evt.category, subject: evt.titleEn })
+              : evt.coverImage;
+            return { ...evt, coverImage: sanitizedCover };
+          });
+        }
       }
     } catch (e) {
       console.error('Failed to load events from localStorage', e);
@@ -332,6 +346,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   });
 
+  const events = React.useMemo(
+    () =>
+      rawEvents.map((evt) => ({
+        ...evt,
+        coverImage: managedImages[`events.${evt.id}`]?.url || evt.coverImage,
+      })),
+    [rawEvents, managedImages]
+  );
+
   const [syncMetadata, setSyncMetadata] = useState<EventSyncMetadata>(() => loadSyncMetadata());
   const [syncSources, setSyncSources] = useState<SyncSourceConfig[]>(() => {
     try {
@@ -344,7 +367,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const saveEvents = (updated: TravelEvent[]) => {
-    setEvents(updated);
+    setRawEvents(updated);
     try {
       localStorage.setItem('tob_events', JSON.stringify(updated));
     } catch (e) {
@@ -353,7 +376,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const triggerEventSync = (triggeredBy: 'ADMIN_MANUAL' | 'SCHEDULED_AUTOMATION' = 'ADMIN_MANUAL') => {
-    const result = executeEventSynchronization(events, triggeredBy);
+    const result = executeEventSynchronization(rawEvents, triggeredBy);
     saveEvents(result.updatedEvents);
 
     const updatedMeta: EventSyncMetadata = {
@@ -395,7 +418,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: `evt-${Date.now()}`,
     };
     created.lifecycleStatus = calculateLifecycleStatus(created, today);
-    const next = [created, ...events];
+    const next = [created, ...rawEvents];
     saveEvents(next);
     showToast(`Event "${created.titleEn}" added successfully.`);
     return created;
@@ -403,7 +426,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateEvent = (id: string, updatedFields: Partial<TravelEvent>) => {
     const today = getKolkataDateString();
-    const next = events.map(e => {
+    const next = rawEvents.map(e => {
       if (e.id === id) {
         const merged = { ...e, ...updatedFields };
         merged.lifecycleStatus = calculateLifecycleStatus(merged, today);
@@ -416,7 +439,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteEvent = (id: string) => {
-    const next = events.filter(e => e.id !== id);
+    const next = rawEvents.filter(e => e.id !== id);
     saveEvents(next);
     showToast('Event removed.');
   };
@@ -1394,7 +1417,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // 5. Travel Packages State (Configurable)
-  const [packages, setPackages] = useState<TravelPackage[]>([
+  const [rawPackages, setRawPackages] = useState<TravelPackage[]>([
     {
       id: 'pkg-varanasi-heritage',
       titleEn: 'Kashi Heritage & Vedic Awakening',
@@ -1408,7 +1431,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       maxPartySize: 6,
       includedEn: ['Private verified scholar companion', 'Subah-e-Banaras morning boat', 'Corridor guidance', 'Dashashwamedh Aarti seating'],
       includedHi: ['सत्यापित विद्वान साथी', 'प्रातः नौका विहार', 'विश्वनाथ धाम दर्शन सहायता', 'दशाश्वमेध आरती दर्शन'],
-      coverImage: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+      coverImage: IMAGES.heroVaranasiDashashwamedh,
       status: 'Published',
     },
     {
@@ -1424,7 +1447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       maxPartySize: 5,
       includedEn: ['Certified Jaipur heritage buddy', 'Amber Fort storytelling', 'Bazaar food tastings', 'Photography coordination'],
       includedHi: ['प्रमाणित हेरिटेज बडी', 'आमेर किला इतिहास संवाद', 'बाजार खानपान अनुभव', 'फोटोग्राफी समन्वय'],
-      coverImage: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=800&q=80',
+      coverImage: IMAGES.amberFort,
       status: 'Published',
     },
     {
@@ -1440,7 +1463,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       maxPartySize: 5,
       includedEn: ['Verified local companion', 'Guided ghat walk', 'Ganga Aarti viewing guidance'],
       includedHi: ['सत्यापित स्थानीय साथी', 'घाटों की सैर', 'गंगा आरती दर्शन मार्गदर्शन'],
-      coverImage: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80',
+      coverImage: IMAGES.gangaAartiEvening,
       status: 'Published',
     },
     {
@@ -1456,10 +1479,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       maxPartySize: 4,
       includedEn: ['Custom itinerary planning', 'Verified Jaipur companion', 'Bazaar navigation & food stops'],
       includedHi: ['कस्टम यात्रा योजना', 'सत्यापित जयपुर साथी', 'बाजार एवं खान-पान मार्गदर्शन'],
-      coverImage: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+      coverImage: IMAGES.johariBazaar,
       status: 'Published',
     },
   ]);
+
+  const packages = React.useMemo(
+    () =>
+      rawPackages.map((pkg) => ({
+        ...pkg,
+        coverImage: managedImages[`packages.${pkg.id}`]?.url || pkg.coverImage,
+      })),
+    [rawPackages, managedImages]
+  );
 
   const PACKAGES_API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
@@ -1469,7 +1501,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (active && json?.success && Array.isArray(json.data) && json.data.length > 0) {
-          setPackages(json.data);
+          const normalized = (json.data as TravelPackage[]).map((pkg) => {
+            const rawCover = pkg.coverImage || '';
+            if (isDeprecatedOrStaleUrl(rawCover)) {
+              return {
+                ...pkg,
+                coverImage: getContextualFallbackImage({ city: pkg.city, category: pkg.category, subject: pkg.titleEn }),
+              };
+            }
+            if (rawCover.startsWith('images/') || rawCover.startsWith('/images/')) {
+              return { ...pkg, coverImage: getAssetUrl(rawCover.replace(/^\/+/, '')) };
+            }
+            return pkg;
+          });
+          setRawPackages(normalized);
         }
       })
       .catch(() => {
@@ -1483,7 +1528,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addPackage = (pkg: Omit<TravelPackage, 'id'>) => {
     const tempId = `pkg-${Date.now()}`;
     const created: TravelPackage = { ...pkg, id: tempId };
-    setPackages((prev) => [created, ...prev]);
+    setRawPackages((prev) => [created, ...prev]);
 
     const token = localStorage.getItem('tob_api_token');
     if (token) {
@@ -1498,7 +1543,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
           if (json?.success && json.data?.id) {
-            setPackages((prev) => prev.map((p) => (p.id === tempId ? json.data : p)));
+            setRawPackages((prev) => prev.map((p) => (p.id === tempId ? json.data : p)));
           }
         })
         .catch(() => {});
@@ -1508,7 +1553,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updatePackage = (id: string, updated: Partial<TravelPackage>) => {
-    setPackages((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated } : p)));
+    setRawPackages((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated } : p)));
 
     const token = localStorage.getItem('tob_api_token');
     if (token) {
@@ -1526,7 +1571,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deletePackage = (id: string) => {
-    setPackages((prev) => prev.filter((p) => p.id !== id));
+    setRawPackages((prev) => prev.filter((p) => p.id !== id));
 
     const token = localStorage.getItem('tob_api_token');
     if (token) {
@@ -1745,26 +1790,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (id: string): Promise<boolean> => {
       if (currentUser?.role !== 'admin') return false;
       const existing = managedImages[id];
-      if (!existing) return false;
+      const freshDefault = buildDefaultImageCatalog()[id] || existing;
+      if (!freshDefault) return false;
 
-      const nextEntry: ManagedImageEntry = {
-        ...existing,
-        url: existing.defaultUrl,
-        previousUrl: existing.url,
-        sourceType: 'default',
-        updatedBy: currentUser.email,
-        updatedAt: new Date().toISOString(),
-      };
+      const persistedReset = await persistManagedImageReset(
+        freshDefault,
+        existing?.url || null,
+        currentUser.email
+      );
 
-      appendImageAuditLog({
-        adminId: currentUser.email,
-        imageId: id,
-        previousUrl: existing.url,
-        newUrl: existing.defaultUrl,
-        actionType: 'DELETE',
-      });
-
-      const next = { ...managedImages, [id]: nextEntry };
+      const next = { ...managedImages, [id]: persistedReset };
       setManagedImages(next);
       persistManagedImagesLocally(next);
       return true;

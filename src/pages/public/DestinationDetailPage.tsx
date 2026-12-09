@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
 import { MapPin, Clock, Sun, CheckCircle2, ArrowRight, ShieldCheck, Share2 } from 'lucide-react';
 
 export const DestinationDetailPage: React.FC = () => {
@@ -72,22 +73,43 @@ export const DestinationDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Visual Image Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-3xl overflow-hidden max-h-[500px]">
-        <div className="lg:col-span-2 h-[320px] lg:h-[500px] overflow-hidden bg-sand">
+      {/* Visual Image Grid — Proportional scaling across all browser zoom levels */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-3xl overflow-hidden min-w-0">
+        <div className="lg:col-span-2 w-full min-w-0 aspect-[16/10] overflow-hidden bg-sand rounded-2xl lg:rounded-none">
           <img
             src={destination.coverImage}
             alt={destination.name}
-            className="w-full h-full object-cover"
+            width="1200"
+            height="750"
+            decoding="async"
+            onError={(e) => applyContextualImageFallback(e, {
+              city: destination.location,
+              category: destination.category,
+              subject: destination.name,
+            })}
+            className="w-full h-full object-cover object-center"
           />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-1 gap-4 h-full">
+        <div className="grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-4 min-h-0 min-w-0">
           {destination.gallery.slice(1, 3).map((img, idx) => (
-            <div key={idx} className="h-[150px] lg:h-[242px] overflow-hidden bg-sand rounded-xl lg:rounded-none">
+            <div
+              key={idx}
+              className="relative aspect-[16/10] lg:aspect-auto lg:h-full w-full min-h-0 min-w-0 overflow-hidden bg-sand rounded-xl lg:rounded-none"
+            >
               <img
                 src={img}
                 alt={`${destination.name} gallery ${idx + 1}`}
-                className="w-full h-full object-cover"
+                width="600"
+                height="375"
+                loading="lazy"
+                decoding="async"
+                onError={(e) => applyContextualImageFallback(e, {
+                  city: destination.location,
+                  category: destination.category,
+                  subject: destination.name,
+                  fallbackSrc: destination.coverImage,
+                })}
+                className="w-full h-full lg:absolute lg:inset-0 object-cover object-center"
               />
             </div>
           ))}

@@ -3,10 +3,30 @@ import { Link } from 'react-router-dom';
 import { Calendar, MapPin, ArrowRight, ShieldCheck, Clock, CheckCircle2 } from 'lucide-react';
 import { TravelEvent } from '../../types';
 import { useApp } from '../../context/AppContext';
+import { getContextualFallbackImage } from '../../assets/images';
 
 export const EventCard: React.FC<{ event: TravelEvent }> = ({ event }) => {
   const { language, t } = useApp();
+  const [imgSrc, setImgSrc] = React.useState(event.coverImage);
   const [imgLoaded, setImgLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgSrc(event.coverImage);
+    setImgLoaded(false);
+  }, [event.coverImage]);
+
+  const handleImageError = () => {
+    const fallback = getContextualFallbackImage({
+      city: event.city,
+      category: event.category,
+      subject: event.titleEn,
+    });
+    if (imgSrc !== fallback) {
+      setImgSrc(fallback);
+    } else {
+      setImgLoaded(true);
+    }
+  };
 
   const title = language === 'HI' ? event.titleHi : event.titleEn;
   const description = language === 'HI' ? event.descriptionHi : event.descriptionEn;
@@ -40,23 +60,24 @@ export const EventCard: React.FC<{ event: TravelEvent }> = ({ event }) => {
     }&eventName=${encodeURIComponent(event.titleEn)}`;
 
   return (
-    <div className="bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between group motion-gpu">
+    <div className="w-full min-w-0 bg-white rounded-3xl overflow-hidden border border-[#E8E8E6] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#D2D2D7] hover:-translate-y-1 hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.06)] flex flex-col justify-between group motion-gpu">
       <div>
         {/* Event Image Banner with Skeleton Placeholder */}
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#F5F5F3]">
+        <div className="relative w-full min-w-0 aspect-[16/10] overflow-hidden bg-[#F5F5F3]">
           <div
             className={`absolute inset-0 bg-[#EAEAE8] transition-opacity duration-500 pointer-events-none ${imgLoaded ? 'opacity-0' : 'opacity-100'
               }`}
           />
           <img
-            src={event.coverImage}
+            src={imgSrc}
             alt={event.imageAltText || title}
             width="600"
             height="375"
             loading="lazy"
             decoding="async"
             onLoad={() => setImgLoaded(true)}
-            className={`w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${imgLoaded ? 'opacity-100' : 'opacity-0'
+            onError={handleImageError}
+            className={`w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${imgLoaded ? 'opacity-100' : 'opacity-0'
               }`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 pointer-events-none" />

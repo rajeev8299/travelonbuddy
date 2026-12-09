@@ -15,6 +15,8 @@ import {
   Info,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 
 export const EventDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -161,11 +163,19 @@ export const EventDetailPage: React.FC = () => {
       </div>
 
       {/* Visual Image Banner */}
-      <div className="w-full h-[360px] sm:h-[480px] rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-md relative group">
+      <div className="w-full min-w-0 aspect-[16/10] sm:aspect-[2/1] lg:aspect-[21/9] rounded-3xl overflow-hidden bg-[#F5F5F3] border border-[#E8E8E6] shadow-md relative group">
         <img
           src={event.coverImage}
           alt={event.imageAltText || title}
-          className="w-full h-full object-cover"
+          width="1200"
+          height="675"
+          decoding="async"
+          onError={(e) => applyContextualImageFallback(e, {
+            city: event.city,
+            category: event.category,
+            subject: event.titleEn,
+          })}
+          className="w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
@@ -251,7 +261,16 @@ export const EventDetailPage: React.FC = () => {
                   <img
                     src={buddy.avatar}
                     alt={buddy.name}
-                    className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => applyContextualImageFallback(e, {
+                      city: buddy.nativeOf,
+                      subject: buddy.name,
+                      fallbackSrc: IMAGES.buddy1,
+                    })}
+                    className="w-16 h-16 rounded-2xl object-cover object-top shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-bold text-[#1D1D1F] truncate">{buddy.name}</h4>

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { BookingCategory } from '../../types';
+import { applyContextualImageFallback } from '../../components/common/ProgressiveImage';
+import { IMAGES } from '../../assets/images';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -511,7 +513,11 @@ export const BookingSystemPage: React.FC = () => {
                         <img
                           src={buddy.avatar}
                           alt={buddy.name}
-                          className="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-xs"
+                          width="64"
+                          height="64"
+                          loading="lazy"
+                          onError={(e) => applyContextualImageFallback(e, { city: buddy.nativeOf, subject: buddy.name, fallbackSrc: IMAGES.buddy1 })}
+                          className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-white shadow-xs"
                         />
                         <span
                           className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FF5F1F] text-white flex items-center justify-center border-2 border-white shadow-2xs"
@@ -762,9 +768,12 @@ export const BookingSystemPage: React.FC = () => {
             {/* Selected Companion Banner */}
             <div className="p-5 rounded-3xl bg-[#FAFAF8] border border-[#E8E8E6] flex items-center gap-4">
               <img
-                src={activeBuddy?.avatar}
-                alt={activeBuddy?.name}
-                className="w-16 h-16 rounded-2xl object-cover border border-white shadow-xs shrink-0"
+                src={activeBuddy?.avatar || IMAGES.buddy1}
+                alt={activeBuddy?.name || 'Assigned Travel Buddy'}
+                width="64"
+                height="64"
+                onError={(e) => applyContextualImageFallback(e, { city: activeBuddy?.nativeOf, subject: activeBuddy?.name, fallbackSrc: IMAGES.buddy1 })}
+                className="w-16 h-16 rounded-2xl object-cover object-top border border-white shadow-xs shrink-0"
               />
               <div className="min-w-0">
                 <span className="text-[10px] font-bold text-[#FF5F1F] uppercase tracking-wider block">Assigned Local Companion</span>

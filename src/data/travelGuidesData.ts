@@ -32,8 +32,8 @@ export const TRAVEL_GUIDES_DATA: TravelGuideArticle[] = [
     focusKeyword: 'Varanasi travel guide',
     excerpt:
       'Everything first-time and returning travelers need to know about exploring Kashi’s riverfront, temple corridors, and historic neighborhoods with local confidence.',
-    coverImage: IMAGES.heroGhatSunrise,
-    imageAlt: 'Sunrise along the stone steps and wooden boats of Varanasi ghats',
+    coverImage: IMAGES.varanasiGhatsPanorama,
+    imageAlt: 'Morning riverfront ghats and wooden boats along the Ganges in Varanasi',
     updatedAt: '2026-12-01',
     readTime: '7 min read',
     sections: [
@@ -132,8 +132,8 @@ export const TRAVEL_GUIDES_DATA: TravelGuideArticle[] = [
     focusKeyword: 'Banarasi food guide',
     excerpt:
       'A hygienic, locally guided look at Banaras’s iconic morning breakfasts, seasonal milk delicacies, and historic sweet shops.',
-    coverImage: IMAGES.banarasiStreetFood,
-    imageAlt: 'Traditional Indian street food and snacks in Varanasi',
+    coverImage: IMAGES.banarasiMalaiyo,
+    imageAlt: 'Traditional saffron-topped Banarasi Malaiyo served in earthen kulhads in Varanasi',
     updatedAt: '2026-12-01',
     readTime: '5 min read',
     sections: [
@@ -224,8 +224,8 @@ export const TRAVEL_GUIDES_DATA: TravelGuideArticle[] = [
     focusKeyword: 'Jaipur local food',
     excerpt:
       'An authentic culinary and craft walk through Jaipur’s historic sweet shops, spice lanes, block-printed textiles, and gemstone bazaars.',
-    coverImage: IMAGES.albertHallMuseum,
-    imageAlt: 'Heritage architecture in Jaipur, Rajasthan',
+    coverImage: IMAGES.rajasthaniCuisine,
+    imageAlt: 'Authentic Rajasthani dal baati churma thali in Jaipur, Rajasthan',
     updatedAt: '2026-12-01',
     readTime: '5 min read',
     sections: [

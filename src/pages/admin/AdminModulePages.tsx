@@ -29,6 +29,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { TravelPackage, Destination } from '../../types';
+import { IMAGES } from '../../assets/images';
 
 export const AdminModulePages: React.FC<{
   type:
@@ -106,7 +107,7 @@ export const AdminModulePages: React.FC<{
       maxPartySize: 6,
       includedEn: ['Private verified companion', 'Entry tickets coordination', 'Itinerary guidance'],
       includedHi: ['सत्यापित साथी सेवा', 'प्रवेश टिकट समन्वय', 'विस्तृत मार्गदर्शन'],
-      coverImage: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=800&q=80',
+      coverImage: pkgCity === 'Jaipur' ? IMAGES.amberFort : IMAGES.dashashwamedhGhat,
       status: 'Published',
     });
     setIsPkgModalOpen(false);

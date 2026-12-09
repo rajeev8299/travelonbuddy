@@ -87,7 +87,11 @@ export const SeoHead: React.FC = () => {
     const robots = isPrivate ? 'noindex,nofollow' : matched?.robotsDirective || 'index,follow';
     const ogTitle = matched?.ogTitle || title;
     const ogDescription = matched?.ogDescription || description;
-    const ogImage = matched?.ogImage || '';
+    const rawOgImage = matched?.ogImage || '';
+    const ogImage =
+      rawOgImage && !/^(https?:)?\/\//i.test(rawOgImage) && !rawOgImage.startsWith('data:')
+        ? `${baseUrl}/${rawOgImage.replace(/^(\.\/|\/)+/, '')}`
+        : rawOgImage;
 
     document.documentElement.lang = language === 'HI' ? 'hi' : 'en';
     document.title = title;
